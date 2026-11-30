@@ -987,16 +987,17 @@ var TICKER = [
     } else if (!narrow) {           /* one column per group, a heading on top */
       sort.groups.forEach(function (g, gi) {
         heads.push({ text: g[0], x: gi * SLOT_W, y: 0 });
-        g[1].forEach(function (id, k) { slots[id] = { x: gi * SLOT_W, y: 24 + k * SLOT_H }; });
+        g[1].forEach(function (id, k) { slots[id] = { x: gi * SLOT_W, y: k * SLOT_H }; });
       });
     } else {                        /* a phone: groups follow each other, two folders a row */
       var y = top0;
       sort.groups.forEach(function (g) {
         heads.push({ text: g[0], x: 0, y: y, w: 2 * cw });
-        g[1].forEach(function (id, k) { slots[id] = { x: (k % 2) * cw + (cw - 144) / 2, y: y + 24 + Math.floor(k / 2) * SLOT_H }; });
-        y += 24 + Math.ceil(g[1].length / 2) * SLOT_H + 8;
+        g[1].forEach(function (id, k) { slots[id] = { x: (k % 2) * cw + (cw - 144) / 2, y: y + Math.floor(k / 2) * SLOT_H }; });
+        y += Math.ceil(g[1].length / 2) * SLOT_H + 20;
       });
     }
+    heads = [];   /* no group labels on the desk: the arrangement speaks for itself */
     heads.forEach(function (h, i) {
       var el = groupHeads[i];
       if (!el) { el = document.createElement('div'); el.className = 'mini-group'; el.setAttribute('aria-hidden', 'true'); desk.appendChild(el); groupHeads.push(el); }
