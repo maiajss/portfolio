@@ -616,6 +616,7 @@ body.has-full { overflow: hidden; }
   .rz--e, .rz--w { width: 14px; }
   .rz--ne, .rz--nw, .rz--se, .rz--sw { width: 26px; height: 26px; }
 }
+.desk.is-measuring .win { transition: none !important; }
 .win.is-resizing { transition: none; box-shadow: var(--shadow-lift); }
 body.is-resizing, body.is-resizing * { user-select: none; -webkit-user-select: none; }
 /* The About window can be resized freely; its page fills whatever height it has */
@@ -1018,17 +1019,38 @@ var TICKER = [
     folder.style.zIndex = 5;
     var order = narrow ? ORDER : WIDE_ORDER;
     resetMinis();
-    order.forEach(function (id, i) {
-      var w = desk.querySelector('[data-id="' + id + '"]');
-      var p = L[id];
-      w.hidden = false;
-      toggleMobile(w, true);
-      w.style.width = (p[2] * W / 100) + 'px';
-      setPos(w, p[0] * W / 100, p[1] * W / 100 + offset);
-      w._home = { x: p[0] * W / 100, y: p[1] * W / 100 + offset, w: p[2] * W / 100 };
-      w.classList.remove('is-expanded');
-      w.style.zIndex = 10 + i;
-    });
+    function lay(k) {          /* k shrinks the whole arrangement; it stays centred */
+      var U = W * k, ox = (W - U) / 2;
+      order.forEach(function (id, i) {
+        var w = desk.querySelector('[data-id="' + id + '"]');
+        var p = L[id];
+        w.hidden = false;
+        toggleMobile(w, true);
+        w.style.width = (p[2] * U / 100) + 'px';
+        setPos(w, ox + p[0] * U / 100, p[1] * U / 100 + offset);
+        w._home = { x: ox + p[0] * U / 100, y: p[1] * U / 100 + offset, w: p[2] * U / 100 };
+        w.classList.remove('is-expanded');
+        w.style.zIndex = 10 + i;
+      });
+    }
+    lay(1);
+    if (!narrow) {             /* on a wide, short screen every window still fits above the bottom tab */
+      var room = window.innerHeight - (desk.getBoundingClientRect().top + window.scrollY) - 38 - 20;
+      function bottomAt(k) {
+        lay(k);
+        var m = 0;
+        order.forEach(function (id) { var w = desk.querySelector('[data-id="' + id + '"]'); m = Math.max(m, w._y + w.offsetHeight); });
+        return m;
+      }
+      desk.classList.add('is-measuring');   /* measure final sizes, not mid-animation ones */
+      if (bottomAt(1) > room) {   /* find the largest size that still fits */
+        var lo = 0.45, hi = 1;
+        for (var it = 0; it < 12; it++) { var mid = (lo + hi) / 2; if (bottomAt(mid) <= room) lo = mid; else hi = mid; }
+        lay(lo);
+      }
+      void desk.offsetHeight;
+      desk.classList.remove('is-measuring');
+    }
     wins.forEach(function (o) { o.classList.remove('is-full'); });
     document.body.classList.remove('has-full');
     about.hidden = true;
@@ -1059,7 +1081,7 @@ var TICKER = [
   /* Remember each visitor's arrangement (positions, sizes, stacking, phone view,
      folder, About window) in their own browser, so it is still there when they
      come back from a project page or return to the site another day. */
-  var STORE = 'maia-desk-v1', ready = false, st;
+  var STORE = 'maia-desk-v2', ready = false, st;
   function saveSoon() { if (!ready) return; clearTimeout(st); st = setTimeout(save, 250); }
   function save() {
     if (!ready) return;
