@@ -671,7 +671,7 @@ body.is-resizing, body.is-resizing * { user-select: none; -webkit-user-select: n
       <div class="win__bar"><button class="win__max" type="button" aria-label="Full page" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8V5.4l3.4 3.4zM8.8 3.2v3.4L5.4 3.2z"/></svg></button>
         <span class="win__name">#BeerYourselfie.jpg</span>
         <button class="win__mobile" hidden type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/beeryourselfie.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
-      <a class="win__body" href="../projects/beeryourselfie.html" tabindex="-1"><img src="../assets/projects/beeryourselfie.jpg" alt="#BeerYourselfie: a selfie stick with a beer on it" width="1500" height="468"></a>
+      <a class="win__body" href="../projects/beeryourselfie.html" tabindex="-1"><img src="../assets/projects/beeryourselfie-thumb.jpg" alt="#BeerYourselfie: a selfie stick with a beer on it" width="750" height="468"></a>
     </article>
 
     <article class="win" data-id="sweat">
@@ -800,7 +800,7 @@ var TICKER = [
      The wide layout keeps the top-right corner clear for the folder. */
   var WIDE = {
     good:    [0,   1,  42],
-    beer:    [45,  0,  40],
+    beer:    [62,  0,  24],
     nature:  [27, 11,  37],
     sweat:   [3,  29,  28],
     tama:    [63, 20,  31],
@@ -811,12 +811,12 @@ var TICKER = [
   var NARROW = {      /* starts below the folder */
     good:    [0,    0, 94],
     nature:  [6,   40, 94],
-    beer:    [0,   82, 94],
-    sweat:   [6,  108, 92],
-    prayers: [0,  152, 92],
-    tama:    [6,  196, 94],
-    fetch:   [0,  242, 92],
-    notes:   [6,  286, 94]
+    beer:    [30, 108, 64],
+    sweat:   [6,  140, 92],
+    prayers: [0,  180, 92],
+    tama:    [6,  220, 94],
+    fetch:   [0,  262, 92],
+    notes:   [6,  302, 94]
   };
   var ORDER = ['good','beer','nature','sweat','tama','prayers','fetch','notes'];
   var mode = null;
@@ -1157,9 +1157,11 @@ var TICKER = [
     if (reduceMotion || !w.animate) return;
     var to = w.getBoundingClientRect();
     if (!to.width) return;
+    /* end on the window's own position (desk windows are placed with a transform) */
+    var end = w.style.transform && w.style.transform !== 'none' ? w.style.transform : '';
     w.animate([
-      { transformOrigin: 'top left', transform: 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + (from.width / to.width) + ')' },
-      { transformOrigin: 'top left', transform: 'none' }
+      { transformOrigin: 'top left', transform: 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) ' + end + ' scale(' + (from.width / to.width) + ')' },
+      { transformOrigin: 'top left', transform: end || 'none' }
     ], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
   function peek(w) {
