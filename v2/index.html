@@ -680,7 +680,7 @@ body.is-resizing, body.is-resizing * { user-select: none; -webkit-user-select: n
       <div class="win__bar"><button class="win__max" type="button" aria-label="Full page" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8V5.4l3.4 3.4zM8.8 3.2v3.4L5.4 3.2z"/></svg></button>
         <span class="win__name">#BeerYourselfie.jpg</span>
         <button class="win__mobile" hidden type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/beeryourselfie.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
-      <a class="win__body" href="../projects/beeryourselfie.html" tabindex="-1"><img src="../assets/projects/beeryourselfie-thumb.jpg" alt="#BeerYourselfie: a selfie stick with a beer on it" width="750" height="468"></a>
+      <a class="win__body" href="../projects/beeryourselfie.html" tabindex="-1"><img src="../assets/projects/beeryourselfie-blueprint.jpg" alt="#BeerYourselfie: blueprint of a selfie stick with a beer holder" width="1200" height="1062"></a>
     </article>
 
     <article class="win" data-id="sweat">
@@ -812,6 +812,7 @@ var TICKER = [
   /* Some projects get their own desktop icon instead of a plain folder */
   var ART = {
     good: '<img src="../assets/projects/the-good-shit-bag.png" alt="" width="45" height="66">',
+    beer: '<img src="../assets/projects/beeryourselfie-icon.png" alt="" width="52" height="66">',
     nature: '<img class="art--crt" src="../assets/projects/conservation-international-white.png" alt="" width="59" height="66">' +
             '<img class="art--lcd" src="../assets/projects/conservation-international-grey.png" alt="" width="59" height="66">'
   };
@@ -931,7 +932,7 @@ var TICKER = [
   var WIDE = {
     tama:    [28,   31.8, 26.7],
     fetch:   [46.4, 24.1, 28.3],
-    beer:    [60.5, 11.7, 38.4],
+    beer:    [68.5, 11.7, 30],
     nature:  [39.7,  1.1, 35.6],
     good:    [3.05,  6.3, 53.9],
     sweat:   [9.7,  44.5, 26.9],
@@ -941,12 +942,12 @@ var TICKER = [
   var NARROW = {      /* starts below the folder */
     good:    [0,    0, 94],
     nature:  [6,   40, 94],
-    beer:    [30, 108, 64],
-    sweat:   [6,  140, 92],
-    prayers: [0,  180, 92],
-    tama:    [6,  220, 94],
-    fetch:   [0,  262, 92],
-    notes:   [6,  302, 94]
+    beer:    [36, 104, 58],
+    sweat:   [6,  160, 92],
+    prayers: [0,  200, 92],
+    tama:    [6,  240, 94],
+    fetch:   [0,  282, 92],
+    notes:   [6,  322, 94]
   };
   var ORDER = ['good','beer','nature','sweat','tama','prayers','fetch','notes'];      /* phone: bottom to top */
   var WIDE_ORDER = ['tama','fetch','beer','nature','good','sweat','notes','prayers']; /* desktop: bottom to top */
