@@ -236,8 +236,8 @@ button { font: inherit; color: inherit; }
 .icon:focus-visible { outline: 2px solid var(--select); outline-offset: 2px; }
 
 /* Project folders: a closed window waits on the desk as a folder named after it */
-.icon--mini { z-index: 90000; width: 108px; }
-.icon--mini .icon__label { text-align: center; max-width: 104px; white-space: normal; }
+.icon--mini { z-index: 90000; width: 144px; }
+.icon--mini .icon__label { text-align: center; white-space: nowrap; }
 .icon--mini.is-bag .icon__folder { display: flex; justify-content: center; align-items: flex-end; }
 .icon--mini.is-bag .icon__folder img { height: 66px; width: auto; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
 
@@ -866,11 +866,11 @@ var TICKER = [
   });
   function slot(i) {
     if (isNarrow()) {          /* a phone: across the top, after the About folder */
-      var per = Math.max(2, Math.floor((desk.clientWidth + 4) / 100)), k = i + 1;
-      return { x: (k % per) * 100 - 4, y: Math.floor(k / per) * 112 };
+      var per = Math.max(2, Math.floor((desk.clientWidth + 20) / 130)), k = i + 1;
+      return { x: (k % per) * 130 - 24, y: Math.floor(k / per) * 104 };
     }
     var rows = Math.max(4, Math.ceil(minis.length / 2));
-    return { x: Math.floor(i / rows) * 112, y: (i % rows) * 116 };
+    return { x: Math.floor(i / rows) * 148 - 18, y: (i % rows) * 100 };
   }
   function layoutMinis() {
     var i = 0;
