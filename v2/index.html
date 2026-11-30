@@ -917,14 +917,14 @@ var TICKER = [
   /* Layouts in % of desk width: [left, top, width]. Listed bottom to top.
      The wide layout keeps the top-right corner clear for the folder. */
   var WIDE = {
-    nature:  [40,  1.3, 35.1],
-    beer:    [57,  16.6, 37.9],
-    sweat:   [10.4, 44.2, 26.5],
-    tama:    [28.5, 28.6, 31],
-    fetch:   [53.3, 23.8, 28.3],
-    good:    [3.9,  6.5, 53.2],
-    notes:   [71.8, 48.8, 25],
-    prayers: [47,  39.4, 29.4]
+    tama:    [28,   31.8, 26.7],
+    fetch:   [46.4, 24.1, 28.3],
+    beer:    [60.5, 11.7, 38.4],
+    nature:  [39.7,  1.1, 35.6],
+    good:    [3.05,  6.3, 53.9],
+    sweat:   [9.7,  44.5, 26.9],
+    notes:   [71.9, 49.3, 25.5],
+    prayers: [47.4, 45.8, 29.8]
   };
   var NARROW = {      /* starts below the folder */
     good:    [0,    0, 94],
@@ -937,7 +937,7 @@ var TICKER = [
     notes:   [6,  302, 94]
   };
   var ORDER = ['good','beer','nature','sweat','tama','prayers','fetch','notes'];      /* phone: bottom to top */
-  var WIDE_ORDER = ['nature','beer','sweat','tama','fetch','good','notes','prayers']; /* desktop: bottom to top */
+  var WIDE_ORDER = ['tama','fetch','beer','nature','good','sweat','notes','prayers']; /* desktop: bottom to top */
   var mode = null;
 
   function isNarrow() { return desk.clientWidth < 700; }
@@ -1094,9 +1094,9 @@ var TICKER = [
       if (!drag || drag.w !== w) return;
       var d = drag; drag = null;
       w.classList.remove('is-dragging');
-      /* A click on the picture without dragging enlarges the window (nothing opens). */
+      /* A click on the picture without dragging opens the project view on the desktop. */
       if (!d.moved && e.type === 'pointerup' && !e.target.closest('.win__bar') && w.querySelector('.win__body')) {
-        peek(w);
+        openProject(w);
       }
     }
     w.addEventListener('pointerup', end);
@@ -1107,7 +1107,7 @@ var TICKER = [
       /* never follow the link; taps and Enter enlarge the window instead (mouse is handled on pointerup) */
       e.preventDefault();
       if (w.classList.contains('is-peek')) { read(w); return; }
-      if (e.detail === 0 || lastPointer !== 'mouse') peek(w);
+      if (e.detail === 0 || lastPointer !== 'mouse') openProject(w);
     });
 
     addHandles(w);
@@ -1302,7 +1302,7 @@ var TICKER = [
       { transformOrigin: 'top left', transform: end || 'none' }
     ], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
   }
-  function peek(w) {
+  function peek(w, quiet) {
     if (peeked || w.classList.contains('is-full') || w.classList.contains('is-mobile')) return;
     var from = w.getBoundingClientRect();
     var ratio = w.offsetWidth / w.offsetHeight;
@@ -1319,12 +1319,19 @@ var TICKER = [
     w.style.transform = 'none';
     veil.hidden = false;
     peeked = w;
-    flip(w, from);
+    if (!quiet) flip(w, from);
+  }
+  /* One click on a desk window opens its project page right there on the desktop */
+  function openProject(w) {
+    if (peeked || w.classList.contains('is-full')) return;
+    var from = w.getBoundingClientRect();
+    peek(w, true);
+    if (!read(w, from)) flip(w, from);
   }
   /* Second click: the enlarged window becomes the whole project page, still on the desktop */
-  function read(w) {
-    if (peeked !== w || w.classList.contains('is-reading') || !ensureFrame(w)) return;
-    var from = w.getBoundingClientRect();
+  function read(w, from0) {
+    if (peeked !== w || w.classList.contains('is-reading') || !ensureFrame(w)) return false;
+    var from = from0 || w.getBoundingClientRect();
     var vw = window.innerWidth, vh = window.innerHeight;
     var topBand = 24, bottomBand = 38, pad = vw < 700 ? 12 : 40;
     var width = Math.min(vw - pad * 2, 1100);
@@ -1335,6 +1342,7 @@ var TICKER = [
     w.style.left = ((vw - width) / 2) + 'px';
     w.style.top = (topBand + pad) + 'px';
     flip(w, from);
+    return true;
   }
   function unpeek() {
     var w = peeked;
