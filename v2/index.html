@@ -229,6 +229,11 @@ button { font: inherit; color: inherit; }
   border-radius: 4px;
   line-height: 1.3;
 }
+/* About: just the MAIA! mark, no folder */
+#folder .icon__folder { width: 96px; height: 64px; }
+#folder .icon__folder svg { display: none; }
+#folder .icon__mark { top: auto; bottom: 4px; width: 92px; height: 50px; transform: translateX(-50%); background: var(--label-fg); }
+#folder.is-selected .icon__folder { background: none; outline: none; }
 .icon.is-selected .icon__folder { background: var(--hover); outline: 1px solid var(--tab-edge); border-radius: 6px; }
 .icon--mini.is-selected .icon__folder { background: none; outline: none; }
 .icon.is-selected .icon__label { background: var(--select); color: #fff; }
