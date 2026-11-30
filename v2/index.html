@@ -463,21 +463,54 @@ body.has-full { overflow: hidden; }
   border-bottom: 0.5px solid var(--tools-edge);
   font-size: 11px;
   color: var(--tools-fg);
-  overflow: hidden;
+  position: relative;
+  z-index: 5;
   white-space: nowrap;
   user-select: none;
   -webkit-user-select: none;
 }
+.dd { position: relative; }
 .doc__pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 20px;
+  padding: 0 8px;
   font: inherit;
   color: var(--tools-fg);
   border: 0.5px solid var(--btn-edge);
   border-radius: 4px;
   background: var(--paper);
-  padding: 1px 4px;
-  height: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dd__chev { width: 8px; height: 5px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.dd__menu {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 100%;
+  padding: 4px 0;
+  background: var(--paper);
+  color: var(--paper-fg);
+  border: 1px solid var(--paper-fg);
+  box-shadow: 2px 2px 0 var(--paper-fg);   /* classic Mac menu drop shadow */
+}
+.dd__opt {
+  padding: 2px 14px 2px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
   cursor: pointer;
 }
+.dd__opt:hover, .dd__opt:focus-visible { background: var(--paper-fg); color: var(--paper); outline: none; }
+.dd__opt[aria-selected="true"]::before { content: "\2713"; margin-left: -9px; margin-right: 2px; }
 .doc__fmt { display: inline-flex; gap: 2px; font-family: Georgia, serif; font-size: 12px; }
 .doc__btn {
   width: 20px; height: 20px;
@@ -493,6 +526,7 @@ body.has-full { overflow: hidden; }
 .doc__btn[aria-pressed="true"] { background: var(--tools-fg); color: var(--tools); }
 .doc__pick:focus-visible, .doc__btn:focus-visible { outline: 2px solid var(--select); outline-offset: 1px; }
 .doc__page.is-u p { text-decoration: underline; text-underline-offset: 2px; }
+.doc__page .ds { text-underline-offset: 2px; }
 .doc__page {
   padding: 22px 26px 26px;
   max-height: min(62vh, 560px);
@@ -679,23 +713,18 @@ body.is-resizing, body.is-resizing * { user-select: none; -webkit-user-select: n
       <div class="win__bar"><button class="win__max" type="button" aria-label="Full page" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8V5.4l3.4 3.4zM8.8 3.2v3.4L5.4 3.2z"/></svg></button>
         <span class="win__name">About Maia.rtf</span></div>
       <div class="doc__tools" role="toolbar" aria-label="Text style">
-        <select class="doc__pick" id="docFont" aria-label="Font">
-          <option value="'Helvetica Neue', Helvetica, Arial, sans-serif">Helvetica Neue</option>
-          <option value="'DM Mono', 'Courier New', monospace">DM Mono</option>
-          <option value="Georgia, 'Times New Roman', serif">Georgia</option>
-          <option value="'Times New Roman', Times, serif">Times</option>
-          <option value="'Courier New', Courier, monospace">Courier</option>
-        </select>
-        <select class="doc__pick" id="docStyle" aria-label="Typeface style">
-          <option value="regular">Regular</option>
-          <option value="bold">Bold</option>
-          <option value="italic">Italic</option>
-          <option value="bold-italic">Bold Italic</option>
-        </select>
-        <select class="doc__pick" id="docSize" aria-label="Font size">
-          <option>10</option><option>11</option><option>12</option><option selected>13</option>
-          <option>14</option><option>16</option><option>18</option><option>24</option>
-        </select>
+        <div class="dd" id="docFont">
+          <button class="doc__pick dd__btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Font"><span class="dd__val">Helvetica Neue</span><svg class="dd__chev" viewBox="0 0 8 5" aria-hidden="true"><path d="M.8.8 4 4 7.2.8"/></svg></button>
+          <div class="dd__menu" role="listbox" aria-label="Font" hidden><button class="dd__opt" type="button" role="option" data-value="'Helvetica Neue', Helvetica, Arial, sans-serif">Helvetica Neue</button><button class="dd__opt" type="button" role="option" data-value="'DM Mono', 'Courier New', monospace">DM Mono</button><button class="dd__opt" type="button" role="option" data-value="Georgia, 'Times New Roman', serif">Georgia</button><button class="dd__opt" type="button" role="option" data-value="'Times New Roman', Times, serif">Times</button><button class="dd__opt" type="button" role="option" data-value="'Courier New', Courier, monospace">Courier</button></div>
+        </div>
+        <div class="dd" id="docStyle">
+          <button class="doc__pick dd__btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Typeface style"><span class="dd__val">Regular</span><svg class="dd__chev" viewBox="0 0 8 5" aria-hidden="true"><path d="M.8.8 4 4 7.2.8"/></svg></button>
+          <div class="dd__menu" role="listbox" aria-label="Typeface style" hidden><button class="dd__opt" type="button" role="option" data-value="regular">Regular</button><button class="dd__opt" type="button" role="option" data-value="bold">Bold</button><button class="dd__opt" type="button" role="option" data-value="italic">Italic</button><button class="dd__opt" type="button" role="option" data-value="bold-italic">Bold Italic</button></div>
+        </div>
+        <div class="dd" id="docSize">
+          <button class="doc__pick dd__btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Font size"><span class="dd__val">13</span><svg class="dd__chev" viewBox="0 0 8 5" aria-hidden="true"><path d="M.8.8 4 4 7.2.8"/></svg></button>
+          <div class="dd__menu" role="listbox" aria-label="Font size" hidden><button class="dd__opt" type="button" role="option" data-value="10">10</button><button class="dd__opt" type="button" role="option" data-value="11">11</button><button class="dd__opt" type="button" role="option" data-value="12">12</button><button class="dd__opt" type="button" role="option" data-value="13">13</button><button class="dd__opt" type="button" role="option" data-value="14">14</button><button class="dd__opt" type="button" role="option" data-value="16">16</button><button class="dd__opt" type="button" role="option" data-value="18">18</button><button class="dd__opt" type="button" role="option" data-value="24">24</button></div>
+        </div>
         <span class="doc__fmt">
           <button class="doc__btn" id="docB" type="button" aria-pressed="false" aria-label="Bold"><b>B</b></button>
           <button class="doc__btn" id="docI" type="button" aria-pressed="false" aria-label="Italic"><i>I</i></button>
@@ -903,7 +932,7 @@ var TICKER = [
       front(w);
       folder.classList.remove('is-selected');
       if (w.classList.contains('is-peek')) { if (!e.target.closest('button, .win__phone')) { e.preventDefault(); } return; }
-      if (e.target.closest('.rz, .doc__pick, .doc__btn, .win__mobile, .win__max, .win__close, .doc__page, .win__phone') || w.classList.contains('is-full')) return;
+      if (e.target.closest('.rz, .doc__pick, .dd__menu, .doc__btn, .win__mobile, .win__max, .win__close, .doc__page, .win__phone') || w.classList.contains('is-full')) return;
       var onBar = !!e.target.closest('.win__bar');
       if (!onBar && e.pointerType !== 'mouse') return;
       if (e.button !== 0) return;
@@ -1379,31 +1408,162 @@ var TICKER = [
   ready = true;
   fitDesk();
   window.addEventListener('pagehide', save);
-  /* TextEdit toolbar: every control changes the About text */
+  /* TextEdit toolbar: with words highlighted, only those words change;
+     with nothing highlighted, the whole About text changes */
   var page = about.querySelector('.doc__page');
-  var fFont = document.getElementById('docFont'), fStyle = document.getElementById('docStyle'),
-      fSize = document.getElementById('docSize');
+  var tools = about.querySelector('.doc__tools');
   var bB = document.getElementById('docB'), bI = document.getElementById('docI'), bU = document.getElementById('docU');
-  function press(btn, on) { btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  function press(btn, v) { btn.setAttribute('aria-pressed', v ? 'true' : 'false'); }
   function on(btn) { return btn.getAttribute('aria-pressed') === 'true'; }
-  function applyDoc() {
-    page.style.fontFamily = fFont.value;
-    page.style.fontSize = fSize.value + 'px';
-    page.style.fontWeight = on(bB) ? '700' : '';
-    page.style.fontStyle = on(bI) ? 'italic' : '';
-    page.classList.toggle('is-u', on(bU));
+
+  /* small Mac-style pop-up menus, arrow right after the label */
+  function dropdown(id, onPick) {
+    var root = document.getElementById(id), btn = root.querySelector('.dd__btn'),
+        menu = root.querySelector('.dd__menu'), lab = root.querySelector('.dd__val'),
+        opts = [].slice.call(root.querySelectorAll('.dd__opt'));
+    var dd = { value: '' };
+    dd.set = function (v) {
+      dd.value = v;
+      opts.forEach(function (o) {
+        var hit = o.dataset.value === v;
+        o.setAttribute('aria-selected', hit ? 'true' : 'false');
+        if (hit) lab.textContent = o.textContent;
+      });
+    };
+    dd.close = function () { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    btn.addEventListener('click', function () {
+      var open = menu.hidden;
+      closeMenus();
+      if (open) { menu.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
+    });
+    opts.forEach(function (o) {
+      o.addEventListener('click', function () { dd.set(o.dataset.value); dd.close(); onPick(o.dataset.value); });
+    });
+    var sel = root.querySelector('.dd__opt[aria-selected="true"]') || opts[0];
+    dd.set(id === 'docSize' ? '13' : sel.dataset.value);
+    return dd;
   }
-  function syncStyle() { fStyle.value = on(bB) && on(bI) ? 'bold-italic' : on(bB) ? 'bold' : on(bI) ? 'italic' : 'regular'; }
-  fFont.addEventListener('change', applyDoc);
-  fSize.addEventListener('change', applyDoc);
-  fStyle.addEventListener('change', function () {
-    press(bB, fStyle.value.indexOf('bold') > -1);
-    press(bI, fStyle.value.indexOf('italic') > -1);
-    applyDoc();
+  var menus = [];
+  function closeMenus() { menus.forEach(function (m) { m.close(); }); }
+  var fFont = dropdown('docFont', function (v) { styleText({ fontFamily: v }); });
+  var fStyle = dropdown('docStyle', function (v) {
+    styleText({ fontWeight: v.indexOf('bold') > -1 ? '700' : '400', fontStyle: v.indexOf('italic') > -1 ? 'italic' : 'normal' });
   });
-  bB.addEventListener('click', function () { press(bB, !on(bB)); syncStyle(); applyDoc(); });
-  bI.addEventListener('click', function () { press(bI, !on(bI)); syncStyle(); applyDoc(); });
-  bU.addEventListener('click', function () { press(bU, !on(bU)); applyDoc(); });
+  var fSize = dropdown('docSize', function (v) { styleText({ fontSize: v + 'px' }); });
+  menus.push(fFont, fStyle, fSize);
+  document.addEventListener('pointerdown', function (e) { if (!e.target.closest('.dd')) closeMenus(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMenus(); });
+  /* clicking the toolbar must not wipe the highlighted words */
+  tools.addEventListener('mousedown', function (e) { e.preventDefault(); });
+
+  var saved = null;
+  function inPage(n) { return n && page.contains(n); }
+  function liveRange() {
+    var sel = window.getSelection();
+    if (sel.rangeCount) {
+      var r = sel.getRangeAt(0);
+      if (!r.collapsed && inPage(r.commonAncestorContainer)) return r;
+    }
+    return null;
+  }
+  document.addEventListener('selectionchange', function () {
+    var r = liveRange();
+    if (r) {
+      saved = r.cloneRange();
+      var sn = r.startContainer;
+      if (sn.nodeType === 1 && sn.childNodes[r.startOffset]) sn = sn.childNodes[r.startOffset];
+      syncTools(sn);
+    }
+    else {
+      var sel = window.getSelection();
+      if (!sel.rangeCount || inPage(sel.anchorNode) || !inPage(saved && saved.commonAncestorContainer)) saved = null;
+    }
+  });
+  function selectedRange() {
+    var r = liveRange() || saved;
+    return r && !r.collapsed && inPage(r.commonAncestorContainer) ? r : null;
+  }
+
+  /* split the highlighted text into its own spans (never nested), then style them */
+  function selectedSpans(r) {
+    var sc = r.startContainer, so = r.startOffset, ec = r.endContainer, eo = r.endOffset;
+    var nodes = [], tw = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+    while (tw.nextNode()) { if (r.intersectsNode(tw.currentNode) && tw.currentNode.data.length) nodes.push(tw.currentNode); }
+    var out = [];
+    nodes.forEach(function (n) {
+      var a = 0, b = n.data.length;
+      if (n === sc) a = so;
+      if (n === ec) b = eo;
+      if (a >= b) return;
+      if (b < n.data.length) n.splitText(b);
+      if (a > 0) n = n.splitText(a);
+      out.push(n);
+    });
+    return out.map(function (n) {
+      var p = n.parentNode;
+      if (p.classList && p.classList.contains('ds')) {
+        if (p.childNodes.length === 1) return p;
+        /* break the old span into one span per piece so styles never stack */
+        var mine = null;
+        while (p.firstChild) {
+          var c = p.firstChild, s = p.cloneNode(false);
+          p.parentNode.insertBefore(s, p);
+          s.appendChild(c);
+          if (c === n) mine = s;
+        }
+        p.parentNode.removeChild(p);
+        return mine;
+      }
+      var span = document.createElement('span');
+      span.className = 'ds';
+      p.insertBefore(span, n);
+      span.appendChild(n);
+      return span;
+    });
+  }
+  function styleText(css) {
+    var r = selectedRange();
+    if (!r) {                       /* nothing highlighted: the whole page */
+      if (css.textDecoration !== undefined) { page.classList.toggle('is-u', css.textDecoration === 'underline'); delete css.textDecoration; }
+      for (var k in css) page.style[k] = css[k];
+      syncTools(page);
+      return;
+    }
+    var spans = selectedSpans(r);
+    if (!spans.length) return;
+    spans.forEach(function (sp) { for (var k in css) sp.style[k] = css[k]; });
+    var nr = document.createRange();
+    nr.setStartBefore(spans[0]); nr.setEndAfter(spans[spans.length - 1]);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(nr);
+    saved = nr.cloneRange();
+    syncTools(spans[0]);
+  }
+
+  function elOf(n) { return n.nodeType === 1 ? n : n.parentNode; }
+  function underlined(el) {
+    for (; el && el !== page.parentNode; el = el.parentNode) {
+      if ((getComputedStyle(el).textDecorationLine || '').indexOf('underline') > -1) return true;
+    }
+    return false;
+  }
+  /* the toolbar shows the style of what is highlighted */
+  function syncTools(n) {
+    var el = elOf(n), cs = getComputedStyle(el);
+    var first = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim().toLowerCase();
+    var fontVal = fFont.value;
+    document.querySelectorAll('#docFont .dd__opt').forEach(function (o) {
+      if (o.dataset.value.split(',')[0].replace(/["']/g, '').trim().toLowerCase() === first) fontVal = o.dataset.value;
+    });
+    fFont.set(fontVal);
+    var px = String(Math.round(parseFloat(cs.fontSize)));
+    if (document.querySelector('#docSize .dd__opt[data-value="' + px + '"]')) fSize.set(px);
+    var b = parseInt(cs.fontWeight, 10) >= 600, i = cs.fontStyle === 'italic';
+    press(bB, b); press(bI, i); press(bU, underlined(el));
+    fStyle.set(b && i ? 'bold-italic' : b ? 'bold' : i ? 'italic' : 'regular');
+  }
+  bB.addEventListener('click', function () { styleText({ fontWeight: on(bB) ? '400' : '700' }); });
+  bI.addEventListener('click', function () { styleText({ fontStyle: on(bI) ? 'normal' : 'italic' }); });
+  bU.addEventListener('click', function () { styleText({ textDecoration: on(bU) ? 'none' : 'underline' }); });
 
   /* The broom: put every window and the folder back where they started */
   document.getElementById('tidy').addEventListener('click', function () {
