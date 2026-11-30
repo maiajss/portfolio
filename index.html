@@ -649,9 +649,9 @@ body.is-resizing, body.is-resizing * { user-select: none; -webkit-user-select: n
   text-underline-offset: 4px;
 }
 .mode__btn:hover { text-decoration: underline; }
+.mode__tools { margin-left: auto; display: flex; align-items: center; gap: 22px; align-self: center; }
 .mode__tidy {
   position: relative;
-  margin-left: auto;
   display: grid;
   place-items: center;
   width: 18px; height: 18px;
@@ -677,6 +677,14 @@ a.mode__tidy { text-decoration: none; }
   opacity: 0; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease;
 }
 .mode__copied.is-on { opacity: 1; transform: none; }
+/* Headings over the folders while the broom has them sorted into groups */
+.mini-group {
+  position: absolute; left: 0; top: 0; z-index: 5;
+  width: 144px; text-align: center;
+  font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--label-fg); opacity: .55; pointer-events: none; white-space: nowrap;
+}
+.mini-group[hidden] { display: none; }
 .mode__tidy:focus-visible { outline: 2px solid var(--select); outline-offset: 4px; border-radius: 3px; }
 .mode__btn:focus-visible { outline: 2px solid var(--select); outline-offset: 3px; }
 
@@ -812,13 +820,7 @@ a.mode__tidy { text-decoration: none; }
 
 <footer class="mode">
     <button class="mode__btn" id="modeBtn" type="button">switch to liquid crystal mode</button>
-    <a class="mode__tidy mode__tidy--mail" id="mail" href="mailto:maia.swift@gmail.com" aria-label="Email Maia at maia.swift@gmail.com" title="maia.swift@gmail.com">
-      <svg viewBox="0 0 18 18" aria-hidden="true">
-        <rect x="1.5" y="3.5" width="15" height="11" rx="1.2"/>
-        <path d="M2 4.2 9 10l7-5.8"/>
-      </svg>
-      <span class="mode__copied" id="mailCopied" role="status">maia.swift@gmail.com copied</span>
-    </a>
+    <div class="mode__tools">
     <button class="mode__tidy" id="tidy" type="button" aria-label="Tidy up the desktop" title="Tidy up" hidden>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M14.6 1.4 8.6 7.4"/>
@@ -826,6 +828,14 @@ a.mode__tidy { text-decoration: none; }
         <path d="M7.2 8.5 3.4 12.6M8.4 9.6 5.2 13.6M6 7.4 2.3 11.4" stroke-width="1"/>
       </svg>
     </button>
+    <a class="mode__tidy mode__tidy--mail" id="mail" href="mailto:maia.swift@gmail.com" aria-label="Email Maia at maia.swift@gmail.com" title="maia.swift@gmail.com">
+      <svg viewBox="0 0 18 18" aria-hidden="true">
+        <rect x="1.5" y="3.5" width="15" height="11" rx="1.2"/>
+        <path d="M2 4.2 9 10l7-5.8"/>
+      </svg>
+      <span class="mode__copied" id="mailCopied" role="status">maia.swift@gmail.com copied</span>
+    </a>
+    </div>
   </footer>
 
 <script>
@@ -930,6 +940,7 @@ var TICKER = [
     function endMini(e) {
       if (!md || e.pointerId !== md.id) return;
       var moved = md.moved; md = null;
+      if (moved) markMessy();
       m.classList.remove('is-dragging');
       if (!moved && e.type === 'pointerup') unminimize(w);
     }
@@ -941,7 +952,61 @@ var TICKER = [
     if (!e.target.closest('.icon--mini')) minis.forEach(function (o) { o.classList.remove('is-selected'); });
   });
   var SLOT_W = 150, SLOT_H = 116;   /* every folder sits in an equal cell */
+  /* The broom, once every window is a folder, files them a new way on each press:
+     by kind of client, then by media, then A to Z, then round again. */
+  var SORTS = [
+    { name: 'client', groups: [
+      ['Beer', ['good', 'beer', 'sweat']],
+      ['Non-profit', ['nature', 'fetch', 'prayers']],
+      ['Toy', ['tama']],
+      ['Personal', ['notes']] ] },
+    { name: 'media', groups: [
+      ['Commercials', ['nature', 'sweat']],
+      ['Products', ['beer', 'good', 'prayers', 'tama']],
+      ['Illustrations', ['fetch', 'notes']] ] },
+    { name: 'az', groups: null }
+  ];
+  var sortMode = -1, groupHeads = [], groupSlots = null;
+  var tidyBtn = document.getElementById('tidy');
+  var messy = false;
+  function markMessy() { messy = true; tidyBtn.hidden = false; }
+  function titleOf(id) { return miniOf[id] ? miniOf[id].querySelector('.icon__label').textContent : id; }
+  function computeGroups() {
+    groupSlots = null;
+    groupHeads.forEach(function (h) { h.hidden = true; });
+    if (sortMode < 0) return;
+    var sort = SORTS[sortMode], narrow = isNarrow(), slots = {}, heads = [];
+    var W = desk.clientWidth, cw = narrow ? Math.min(SLOT_W, W / 2) : SLOT_W, top0 = narrow ? 112 : 0;
+    if (!sort.groups) {             /* A to Z, two columns, no headings */
+      var ids = MINI_ORDER.slice().sort(function (a, b) { return titleOf(a).localeCompare(titleOf(b)); });
+      var rows = Math.ceil(ids.length / 2);
+      ids.forEach(function (id, i) {
+        slots[id] = narrow ? { x: (i < rows ? 0 : cw) + (cw - 144) / 2, y: top0 + (i % rows) * SLOT_H }
+                           : { x: Math.floor(i / rows) * SLOT_W, y: (i % rows) * SLOT_H };
+      });
+    } else if (!narrow) {           /* one column per group, a heading on top */
+      sort.groups.forEach(function (g, gi) {
+        heads.push({ text: g[0], x: gi * SLOT_W, y: 0 });
+        g[1].forEach(function (id, k) { slots[id] = { x: gi * SLOT_W, y: 24 + k * SLOT_H }; });
+      });
+    } else {                        /* a phone: groups follow each other, two folders a row */
+      var y = top0;
+      sort.groups.forEach(function (g) {
+        heads.push({ text: g[0], x: 0, y: y, w: 2 * cw });
+        g[1].forEach(function (id, k) { slots[id] = { x: (k % 2) * cw + (cw - 144) / 2, y: y + 24 + Math.floor(k / 2) * SLOT_H }; });
+        y += 24 + Math.ceil(g[1].length / 2) * SLOT_H + 8;
+      });
+    }
+    heads.forEach(function (h, i) {
+      var el = groupHeads[i];
+      if (!el) { el = document.createElement('div'); el.className = 'mini-group'; el.setAttribute('aria-hidden', 'true'); desk.appendChild(el); groupHeads.push(el); }
+      el.textContent = h.text; el.hidden = false; el.style.width = (h.w || 144) + 'px'; setPos(el, h.x, h.y);
+    });
+    groupSlots = slots;
+  }
+  function clearSort() { sortMode = -1; computeGroups(); }
   function slot(id) {
+    if (groupSlots && groupSlots[id]) return groupSlots[id];
     var i = MINI_ORDER.indexOf(id), rows = Math.ceil(MINI_ORDER.length / 2);
     if (isNarrow()) {          /* a phone: two columns, below the About folder */
       var W = desk.clientWidth, cw = Math.min(SLOT_W, W / 2);
@@ -970,6 +1035,7 @@ var TICKER = [
       w.classList.remove('is-sized');
     }
     w.hidden = true;
+    markMessy();
     minOrder.push(id);
     minOrder.sort(function (a, b) { return MINI_ORDER.indexOf(a) - MINI_ORDER.indexOf(b); });
     m.hidden = false;
@@ -1033,6 +1099,7 @@ var TICKER = [
     if (!reset && newMode === mode) { rescale(W); fitDesk(); return; }
     lastW = W;
     mode = newMode;
+    clearSort();
     var L = narrow ? NARROW : WIDE;
     var offset = narrow ? 112 : 0;
     setPos(folder, narrow ? -4 : W - 104, 0);
@@ -1138,6 +1205,8 @@ var TICKER = [
         hidden: w.hidden, sized: w.classList.contains('is-sized')
       };
     });
+    data.sort = sortMode;
+    data.messy = messy;
     data.minis = minOrder.map(function (id) {
       var m = miniOf[id];
       return { id: id, x: m._moved ? m._x / W : null, y: m._moved ? m._y / W : null };
@@ -1149,6 +1218,9 @@ var TICKER = [
     try { data = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { data = null; }
     if (!data || data.mode !== mode || !data.wins) return;
     var W = desk.clientWidth;
+    if (data.messy) markMessy();
+    sortMode = typeof data.sort === 'number' && data.sort < SORTS.length ? data.sort : -1;
+    computeGroups();
     wins.forEach(function (w) {
       var d = data.wins[w.getAttribute('data-id')];
       if (!d) return;
@@ -1221,6 +1293,7 @@ var TICKER = [
       if (!drag || drag.w !== w) return;
       var d = drag; drag = null;
       w.classList.remove('is-dragging');
+      if (d.moved) markMessy();
       /* A click on the picture without dragging opens the project view on the desktop. */
       if (!d.moved && e.type === 'pointerup' && !e.target.closest('.win__bar') && w.querySelector('.win__body')) {
         openProject(w);
@@ -1581,6 +1654,7 @@ var TICKER = [
   function endResize(e) {
     if (!rs || e.pointerId !== rs.id) return;
     markExpanded(rs.w);
+    markMessy();
     rs.w.classList.remove('is-resizing');
     document.body.classList.remove('is-resizing');
     rs.el.removeEventListener('pointermove', onResize);
@@ -1643,6 +1717,7 @@ var TICKER = [
     if (!fdrag || e.pointerId !== fdrag.id) return;
     var moved = fdrag.moved;
     fdrag = null;
+    if (moved) markMessy();
     folder.classList.remove('is-dragging');
     if (!moved && e.type === 'pointerup') openAbout();
   }
@@ -1847,24 +1922,41 @@ var TICKER = [
   bI.addEventListener('click', function () { styleText({ fontStyle: on(bI) ? 'normal' : 'italic' }); });
   bU.addEventListener('click', function () { styleText({ textDecoration: on(bU) ? 'none' : 'underline' }); });
 
-  /* The broom: put every window and the folder back where they started */
-  document.getElementById('tidy').addEventListener('click', function () {
-    try { localStorage.removeItem(STORE); } catch (e) {}
-    place(true);
+  /* The broom shows up once the visitor moves, resizes or closes something.
+     With any project window still open it puts the whole desk back the way it started.
+     With every window tucked away it files the folders a new way on each press. */
+  tidyBtn.addEventListener('click', function () {
+    var open = wins.some(function (w) { return w !== about && !w.hidden; });
+    if (open) {
+      try { localStorage.removeItem(STORE); } catch (e) {}
+      place(true);
+      messy = false;
+      tidyBtn.hidden = true;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    var from = {};
+    minOrder.forEach(function (id) { from[id] = miniOf[id].getBoundingClientRect(); });
+    sortMode = (sortMode + 1) % SORTS.length;
+    tidyBtn.title = 'Sort by ' + (['media', 'name', 'client'][sortMode]);
+    computeGroups();
+    minOrder.forEach(function (id) { miniOf[id]._moved = false; });
+    layoutMinis();
+    if (!reduceMotion) minOrder.forEach(function (id) {
+      var m = miniOf[id], to = m.getBoundingClientRect(), f = from[id];
+      if (!m.animate || !f) return;
+      m.animate([
+        { transform: 'translate(' + (f.left - to.left) + 'px,' + (f.top - to.top) + 'px) ' + m.style.transform },
+        { transform: m.style.transform }
+      ], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    });
+    fitDesk();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
-  /* The envelope: shown while any project window is open (the broom takes over once
-     every window is tucked away into a folder). It opens a new email, and also copies
-     the address in case this computer has no mail app set up. */
-  var mail = document.getElementById('mail'), tidyBtn = document.getElementById('tidy');
+  /* The envelope opens a new email, and also copies the address in case this
+     computer has no mail app set up. */
+  var mail = document.getElementById('mail');
   var copied = document.getElementById('mailCopied'), copiedT = 0;
-  function syncFooter() {
-    var open = wins.some(function (w) { return w !== about && !w.hidden; });
-    mail.hidden = !open; tidyBtn.hidden = open;
-  }
-  var mo = new MutationObserver(syncFooter);
-  wins.forEach(function (w) { mo.observe(w, { attributes: true, attributeFilter: ['hidden'] }); });
-  syncFooter();
   mail.addEventListener('click', function () {
     var done = function () {
       copied.classList.add('is-on');
