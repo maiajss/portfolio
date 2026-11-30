@@ -665,6 +665,18 @@ body.is-resizing, body.is-resizing * { user-select: none; -webkit-user-select: n
 .mode__tidy::before { content: ""; position: absolute; inset: -12px; }   /* 42px tap area */
 .mode__tidy svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
 .mode__tidy:hover svg { transform: rotate(-14deg); }
+.mode__tidy[hidden] { display: none; }
+a.mode__tidy { text-decoration: none; }
+.mode__tidy--mail svg { width: 18px; height: 18px; }
+.mode__tidy--mail:hover svg { transform: translateY(-2px); }
+.mode__copied {
+  position: absolute; right: 0; bottom: calc(100% + 10px);
+  white-space: nowrap; font: 12px/1 var(--font-type); letter-spacing: .04em;
+  color: var(--tab-fg); background: var(--tab-bg); border: 0.5px solid var(--tab-edge);
+  padding: 7px 9px; border-radius: 6px; pointer-events: none;
+  opacity: 0; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease;
+}
+.mode__copied.is-on { opacity: 1; transform: none; }
 .mode__tidy:focus-visible { outline: 2px solid var(--select); outline-offset: 4px; border-radius: 3px; }
 .mode__btn:focus-visible { outline: 2px solid var(--select); outline-offset: 3px; }
 
@@ -800,7 +812,14 @@ body.is-resizing, body.is-resizing * { user-select: none; -webkit-user-select: n
 
 <footer class="mode">
     <button class="mode__btn" id="modeBtn" type="button">switch to liquid crystal mode</button>
-    <button class="mode__tidy" id="tidy" type="button" aria-label="Tidy up the desktop" title="Tidy up">
+    <a class="mode__tidy mode__tidy--mail" id="mail" href="mailto:maia.swift@gmail.com" aria-label="Email Maia at maia.swift@gmail.com" title="maia.swift@gmail.com">
+      <svg viewBox="0 0 18 18" aria-hidden="true">
+        <rect x="1.5" y="3.5" width="15" height="11" rx="1.2"/>
+        <path d="M2 4.2 9 10l7-5.8"/>
+      </svg>
+      <span class="mode__copied" id="mailCopied" role="status">maia.swift@gmail.com copied</span>
+    </a>
+    <button class="mode__tidy" id="tidy" type="button" aria-label="Tidy up the desktop" title="Tidy up" hidden>
       <svg viewBox="0 0 16 16" aria-hidden="true">
         <path d="M14.6 1.4 8.6 7.4"/>
         <path d="M6.3 6.6 9.4 9.7 5.6 15 1 10.4z"/>
@@ -1833,6 +1852,26 @@ var TICKER = [
     try { localStorage.removeItem(STORE); } catch (e) {}
     place(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  /* The envelope: shown while any project window is open (the broom takes over once
+     every window is tucked away into a folder). It opens a new email, and also copies
+     the address in case this computer has no mail app set up. */
+  var mail = document.getElementById('mail'), tidyBtn = document.getElementById('tidy');
+  var copied = document.getElementById('mailCopied'), copiedT = 0;
+  function syncFooter() {
+    var open = wins.some(function (w) { return w !== about && !w.hidden; });
+    mail.hidden = !open; tidyBtn.hidden = open;
+  }
+  var mo = new MutationObserver(syncFooter);
+  wins.forEach(function (w) { mo.observe(w, { attributes: true, attributeFilter: ['hidden'] }); });
+  syncFooter();
+  mail.addEventListener('click', function () {
+    var done = function () {
+      copied.classList.add('is-on');
+      clearTimeout(copiedT);
+      copiedT = setTimeout(function () { copied.classList.remove('is-on'); }, 2200);
+    };
+    try { navigator.clipboard.writeText('maia.swift@gmail.com').then(done, function () {}); } catch (e) {}
   });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') save(); });
 })();
