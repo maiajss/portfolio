@@ -670,7 +670,7 @@ body.is-resizing, body.is-resizing * { user-select: none; -webkit-user-select: n
     <article class="win" data-id="good">
       <div class="win__bar"><button class="win__max" type="button" aria-label="Full page" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8V5.4l3.4 3.4zM8.8 3.2v3.4L5.4 3.2z"/></svg></button>
         <span class="win__name">The Good $#!T.mov</span>
-        <button class="win__mobile" hidden type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/the-good-shit.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
+        <button class="win__mobile" hidden type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/the-good-shit.html" data-bg="#13223e"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
       <a class="win__body" href="../projects/the-good-shit.html" tabindex="-1"><img src="../assets/projects/the-good-shit.jpg" alt="The Good $#!T: a history lesson, but make it Miller Time" width="1600" height="812"></a>
     </article>
 
@@ -1199,6 +1199,13 @@ var TICKER = [
       f.addEventListener('load', function () {
         /* links inside the window open in the whole tab */
         try { f.contentDocument.querySelectorAll('a[href]').forEach(function (a) { if (!a.target) a.target = '_top'; }); } catch (e) {}
+        /* a project can have its own page colour on the desktop (data-bg) */
+        var bg = btn.getAttribute('data-bg');
+        if (bg) try {
+          var st = f.contentDocument.createElement('style');
+          st.textContent = 'html, body, .band--dark { background-color: ' + bg + ' !important; }';
+          f.contentDocument.head.appendChild(st);
+        } catch (e) {}
       });
       phone.appendChild(f);
       classicScrollBar(phone, f);
