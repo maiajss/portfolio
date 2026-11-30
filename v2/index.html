@@ -329,7 +329,7 @@ button { font: inherit; color: inherit; }
 body.has-full { overflow: hidden; }
 /* full page shows the whole project page */
 .win.is-full .win__body { display: none; }
-.win.is-full .win__phone { display: block; }
+.win.is-full .win__phone { display: flex; }
 
 /* Enlarged on click: centred over a dimmed desk; click the dimmed area to go back */
 .peek-veil {
@@ -349,13 +349,65 @@ body.has-full { overflow: hidden; }
 .win.is-peek .win__bar { cursor: default; }
 .win.is-peek .win__body { cursor: zoom-in; }
 .win.is-reading .win__body { display: none; }
-.win.is-reading .win__phone { display: block; }
+.win.is-reading .win__phone { display: flex; }
 
 /* Mobile view: the window turns phone-shaped and shows the project page at phone width */
 .win__phone { display: none; flex: 1 1 auto; min-height: 0; background: #fff; }
-.win__phone iframe { display: block; width: 100%; height: 100%; border: 0; }
+.win__phone iframe { display: block; flex: 1 1 auto; min-width: 0; height: 100%; border: 0; }
+
+/* Classic Mac scroll bar (System 7): arrow boxes, a dotted grey track and a square
+   white scroll box. It drives the project page shown inside the window. */
+.sb {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: 16px;
+  background: var(--paper);
+  border-left: 1px solid var(--paper-fg);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.sb__arrow {
+  flex: none;
+  position: relative;
+  width: 15px; height: 16px;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
+  color: var(--paper-fg);
+  cursor: default;
+}
+.sb__arrow--up { border-bottom: 1px solid var(--paper-fg); }
+.sb__arrow--down { border-top: 1px solid var(--paper-fg); }
+.sb__arrow svg { position: absolute; inset: 0; margin: auto; width: 11px; height: 11px; fill: var(--paper); stroke: currentColor; stroke-width: 1; shape-rendering: crispEdges; }
+.sb__arrow:active svg, .sb__arrow.is-held svg { fill: currentColor; }
+.sb__track {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background-color: var(--paper);
+  cursor: default;
+}
+.sb.is-active .sb__track {
+  /* 50% grey dither, like the original */
+  background-image: repeating-conic-gradient(var(--paper-fg) 0 25%, var(--paper) 0 50%);
+  background-size: 2px 2px;
+  opacity: .9;
+}
+.sb__thumb {
+  position: absolute;
+  left: 0;
+  width: 15px; height: 16px;
+  background: var(--paper);
+  border-top: 1px solid var(--paper-fg);
+  border-bottom: 1px solid var(--paper-fg);
+  cursor: default;
+}
+.sb:not(.is-active) .sb__thumb { display: none; }
+.sb__thumb.is-held { background: var(--hover); }
 .win.is-mobile .win__body { display: none; }
-.win.is-mobile .win__phone { display: block; }
+.win.is-mobile .win__phone { display: flex; }
 .win.is-dragging .win__phone iframe, .win.is-resizing .win__phone iframe { pointer-events: none; }
 .win__name {
   flex: 1 1 auto;
@@ -566,14 +618,14 @@ body.is-resizing, body.is-resizing * { user-select: none; -webkit-user-select: n
     <article class="win" data-id="good">
       <div class="win__bar"><button class="win__max" type="button" aria-label="Full page" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8V5.4l3.4 3.4zM8.8 3.2v3.4L5.4 3.2z"/></svg></button>
         <span class="win__name">The Good $#!T.mov</span>
-        <button class="win__mobile" type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/the-good-shit.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
+        <button class="win__mobile" hidden type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/the-good-shit.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
       <a class="win__body" href="../projects/the-good-shit.html" tabindex="-1"><img src="../assets/projects/the-good-shit.jpg" alt="The Good $#!T: a history lesson, but make it Miller Time" width="1600" height="812"></a>
     </article>
 
     <article class="win" data-id="nature">
       <div class="win__bar"><button class="win__max" type="button" aria-label="Full page" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8V5.4l3.4 3.4zM8.8 3.2v3.4L5.4 3.2z"/></svg></button>
         <span class="win__name">Nature Is Speaking.mp4</span>
-        <button class="win__mobile" type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/nature-is-speaking.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
+        <button class="win__mobile" hidden type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/nature-is-speaking.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
       <a class="win__body" href="../projects/nature-is-speaking.html" tabindex="-1">
         <video autoplay muted loop playsinline preload="auto" poster="../assets/projects/nature-is-speaking.jpg" width="750" height="468" aria-label="Nature Is Speaking">
           <source src="../assets/projects/nature-is-speaking.webm" type="video/webm">
@@ -584,42 +636,42 @@ body.is-resizing, body.is-resizing * { user-select: none; -webkit-user-select: n
     <article class="win" data-id="beer">
       <div class="win__bar"><button class="win__max" type="button" aria-label="Full page" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8V5.4l3.4 3.4zM8.8 3.2v3.4L5.4 3.2z"/></svg></button>
         <span class="win__name">#BeerYourselfie.jpg</span>
-        <button class="win__mobile" type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/beeryourselfie.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
+        <button class="win__mobile" hidden type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/beeryourselfie.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
       <a class="win__body" href="../projects/beeryourselfie.html" tabindex="-1"><img src="../assets/projects/beeryourselfie.jpg" alt="#BeerYourselfie: a selfie stick with a beer on it" width="1500" height="468"></a>
     </article>
 
     <article class="win" data-id="sweat">
       <div class="win__bar"><button class="win__max" type="button" aria-label="Full page" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8V5.4l3.4 3.4zM8.8 3.2v3.4L5.4 3.2z"/></svg></button>
         <span class="win__name">Better With Sweat.jpg</span>
-        <button class="win__mobile" type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/better-with-sweat.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
+        <button class="win__mobile" hidden type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/better-with-sweat.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
       <a class="win__body" href="../projects/better-with-sweat.html" tabindex="-1"><img src="../assets/projects/better-with-sweat.jpg" alt="Better With Sweat: the best reward for hard work" width="750" height="468"></a>
     </article>
 
     <article class="win" data-id="prayers">
       <div class="win__bar"><button class="win__max" type="button" aria-label="Full page" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8V5.4l3.4 3.4zM8.8 3.2v3.4L5.4 3.2z"/></svg></button>
         <span class="win__name">Prayers For Change.mov</span>
-        <button class="win__mobile" type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/prayers-for-change.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
+        <button class="win__mobile" hidden type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/prayers-for-change.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
       <a class="win__body" href="../projects/prayers-for-change.html" tabindex="-1"><img src="../assets/projects/prayers-for-change.jpg" alt="Prayers For Change: now thoughts and prayers can create real change" width="1000" height="625"></a>
     </article>
 
     <article class="win" data-id="tama">
       <div class="win__bar"><button class="win__max" type="button" aria-label="Full page" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8V5.4l3.4 3.4zM8.8 3.2v3.4L5.4 3.2z"/></svg></button>
         <span class="win__name">Tamacare.app</span>
-        <button class="win__mobile" type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/tamacare.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
+        <button class="win__mobile" hidden type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/tamacare.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
       <a class="win__body win__body--product" href="../projects/tamacare.html" tabindex="-1" style="--backdrop:#f7f7f7"><img src="../assets/projects/tamacare.png" alt="Tamacare: a digital resource for virtual parents" width="1000" height="625"></a>
     </article>
 
     <article class="win" data-id="fetch">
       <div class="win__bar"><button class="win__max" type="button" aria-label="Full page" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8V5.4l3.4 3.4zM8.8 3.2v3.4L5.4 3.2z"/></svg></button>
         <span class="win__name">Go Fetch Adventure.jpg</span>
-        <button class="win__mobile" type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/go-fetch-adventure.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
+        <button class="win__mobile" hidden type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/go-fetch-adventure.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
       <a class="win__body" href="../projects/go-fetch-adventure.html" tabindex="-1"><img src="../assets/projects/go-fetch-adventure.jpg" alt="Go Fetch Adventure: this isn't a pound, it's a vacation destination" width="750" height="468"></a>
     </article>
 
     <article class="win" data-id="notes">
       <div class="win__bar"><button class="win__max" type="button" aria-label="Full page" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8V5.4l3.4 3.4zM8.8 3.2v3.4L5.4 3.2z"/></svg></button>
         <span class="win__name">Notes.txt</span>
-        <button class="win__mobile" type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/notes.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
+        <button class="win__mobile" hidden type="button" aria-label="Mobile view" aria-pressed="false" data-src="../projects/notes.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
       <a class="win__body win__body--product" href="../projects/notes.html" tabindex="-1" style="--backdrop:#f5f1eb"><img src="../assets/projects/notes.png" alt="Notes: daily reminders turned full-on philosophy" width="1148" height="717"></a>
     </article>
 
@@ -815,7 +867,7 @@ var TICKER = [
     wins.forEach(function (w) {
       var d = data.wins[w.getAttribute('data-id')];
       if (!d) return;
-      if (d.mobile && w.querySelector('.win__mobile')) {
+      if (false && d.mobile) {   /* phone view button removed for now; saved phone views are ignored */
         toggleMobile(w);
         if (d.before) w._beforeMobile = { w: d.before.w * W, x: d.before.x * W };
       }
@@ -952,9 +1004,94 @@ var TICKER = [
         try { f.contentDocument.querySelectorAll('a[href]').forEach(function (a) { if (!a.target) a.target = '_top'; }); } catch (e) {}
       });
       phone.appendChild(f);
+      classicScrollBar(phone, f);
       w.insertBefore(phone, w.querySelector('.rz'));
     }
     return phone;
+  }
+
+  /* Classic scroll bar beside the project page. The page's own scroll bar is hidden
+     and this one drives it: arrows (hold to keep going), click the track to page,
+     drag the box. Wheel, trackpad and touch scrolling inside the page still work. */
+  function classicScrollBar(phone, f) {
+    var tri = function (d) { return '<svg viewBox="0 0 11 11" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+    var sb = document.createElement('div');
+    sb.className = 'sb';
+    sb.innerHTML =
+      '<button class="sb__arrow sb__arrow--up" type="button" aria-label="Scroll up" tabindex="-1">' + tri('M5.5 1.5 10 6.5H7.5v3h-4v-3H1z') + '</button>' +
+      '<div class="sb__track"><div class="sb__thumb"></div></div>' +
+      '<button class="sb__arrow sb__arrow--down" type="button" aria-label="Scroll down" tabindex="-1">' + tri('M5.5 9.5 10 4.5H7.5v-3h-4v3H1z') + '</button>';
+    phone.appendChild(sb);
+    var track = sb.querySelector('.sb__track'), thumb = sb.querySelector('.sb__thumb');
+    function win() { try { return f.contentWindow; } catch (e) { return null; } }
+    function max() {
+      var cw = win(); if (!cw || !cw.document || !cw.document.documentElement) return 0;
+      var d = cw.document.documentElement;
+      return Math.max(0, Math.max(d.scrollHeight, cw.document.body ? cw.document.body.scrollHeight : 0) - cw.innerHeight);
+    }
+    function update() {
+      var cw = win(), m = max();
+      sb.classList.toggle('is-active', m > 0);
+      if (!cw || m <= 0) return;
+      var room = track.clientHeight - thumb.offsetHeight;
+      thumb.style.top = Math.round(room * Math.min(1, cw.scrollY / m)) + 'px';
+    }
+    function by(dy, smooth) { var cw = win(); if (cw) cw.scrollBy({ top: dy, behavior: smooth ? 'smooth' : 'auto' }); }
+    /* arrows: one step, then keep scrolling while held */
+    sb.querySelectorAll('.sb__arrow').forEach(function (a) {
+      var dir = a.classList.contains('sb__arrow--up') ? -1 : 1, t1, t2;
+      function stop() { clearTimeout(t1); clearInterval(t2); a.classList.remove('is-held'); }
+      a.addEventListener('pointerdown', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        a.classList.add('is-held');
+        by(dir * 40);
+        t1 = setTimeout(function () { t2 = setInterval(function () { by(dir * 24); }, 30); }, 300);
+        a.setPointerCapture(e.pointerId);
+      });
+      a.addEventListener('pointerup', stop);
+      a.addEventListener('pointercancel', stop);
+    });
+    /* track: page up or down toward the click */
+    track.addEventListener('pointerdown', function (e) {
+      if (e.target === thumb) return;
+      e.preventDefault(); e.stopPropagation();
+      var cw = win(); if (!cw) return;
+      var below = e.clientY > thumb.getBoundingClientRect().top;
+      by((below ? 1 : -1) * cw.innerHeight * 0.9, true);
+    });
+    /* scroll box: drag to scroll */
+    var drag = null;
+    thumb.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      drag = { y: e.clientY, top: thumb.offsetTop, id: e.pointerId };
+      thumb.classList.add('is-held');
+      thumb.setPointerCapture(e.pointerId);
+    });
+    thumb.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var room = track.clientHeight - thumb.offsetHeight, cw = win();
+      if (!cw || room <= 0) return;
+      var top = Math.min(room, Math.max(0, drag.top + e.clientY - drag.y));
+      cw.scrollTo(0, (top / room) * max());
+    });
+    function end() { drag = null; thumb.classList.remove('is-held'); }
+    thumb.addEventListener('pointerup', end);
+    thumb.addEventListener('pointercancel', end);
+
+    f.addEventListener('load', function () {
+      var cw = win(); if (!cw) return;
+      try {
+        var st = cw.document.createElement('style');
+        st.textContent = 'html{scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}';
+        cw.document.head.appendChild(st);
+      } catch (e) {}
+      cw.addEventListener('scroll', update, { passive: true });
+      cw.addEventListener('resize', update);
+      /* images and videos load late and change the page height */
+      try { new ResizeObserver(update).observe(cw.document.body); } catch (e) {}
+      update();
+    });
+    if (window.ResizeObserver) new ResizeObserver(update).observe(track);
   }
 
   /* Click a window: it grows in the middle of the screen; click anywhere off it (or Esc) to put it back. */
