@@ -982,14 +982,14 @@ var TICKER = [
   /* Layouts in % of desk width: [left, top, width]. Listed bottom to top.
      The wide layout keeps the top-right corner clear for the folder. */
   var WIDE = {
-    tama:    [28,   31.8, 26.7],
-    fetch:   [46.4, 24.1, 28.3],
-    beer:    [68.5, 11.7, 30],
-    nature:  [39.7,  1.1, 35.6],
-    good:    [3.05,  6.3, 53.9],
-    sweat:   [9.7,  44.5, 26.9],
-    notes:   [71.9, 49.3, 25.5],
-    prayers: [47.4, 45.8, 29.8]
+    nature:  [39.1,  1.1, 28.3],
+    tama:    [34.85, 22.2, 18.35],
+    good:    [5.25,  4.65, 37],
+    beer:    [71.05, 10.5, 20.55],
+    fetch:   [50.5, 14.45, 21.7],
+    sweat:   [12.35, 26.85, 26.6],
+    prayers: [48.2, 31.8, 20.45],
+    notes:   [73.7, 32.5, 16.25]
   };
   var NARROW = {      /* starts below the folder */
     good:    [0,    0, 94],
@@ -1002,7 +1002,7 @@ var TICKER = [
     notes:   [6,  322, 94]
   };
   var ORDER = ['good','beer','nature','sweat','tama','prayers','fetch','notes'];      /* phone: bottom to top */
-  var WIDE_ORDER = ['tama','fetch','beer','nature','good','sweat','notes','prayers']; /* desktop: bottom to top */
+  var WIDE_ORDER = ['nature','tama','good','beer','fetch','sweat','prayers','notes']; /* desktop: bottom to top */
   var mode = null;
 
   function isNarrow() { return desk.clientWidth < 700; }
@@ -1011,7 +1011,8 @@ var TICKER = [
     var W = desk.clientWidth;
     var narrow = isNarrow();
     var newMode = narrow ? 'narrow' : 'wide';
-    if (!reset && newMode === mode) { fitDesk(); return; }
+    if (!reset && newMode === mode) { rescale(W); fitDesk(); return; }
+    lastW = W;
     mode = newMode;
     var L = narrow ? NARROW : WIDE;
     var offset = narrow ? 112 : 0;
@@ -1061,6 +1062,27 @@ var TICKER = [
     fitDesk();
   }
 
+  /* The browser got wider or narrower: every window, the About window and the folder
+     keep their place and size relative to the desk, so nothing ends up off screen. */
+  var lastW = 0;
+  function rescale(W) {
+    if (!lastW || Math.abs(W - lastW) < 1) { lastW = W; return; }
+    var k = W / lastW;
+    wins.forEach(function (w) {
+      if (w.classList.contains('is-peek') || w.classList.contains('is-full')) {
+        if (w._peek) w._peek.w *= k;
+      } else if (w.style.width) {
+        w.style.width = (parseFloat(w.style.width) * k) + 'px';
+      }
+      if (w.style.height && !w.classList.contains('is-peek') && !w.classList.contains('is-full')) w.style.height = (parseFloat(w.style.height) * k) + 'px';
+      if (w.classList.contains('is-peek') || w.classList.contains('is-full')) { w._x *= k; w._y *= k; }
+      else setPos(w, w._x * k, w._y * k);
+      if (w._home) w._home = { x: w._home.x * k, y: w._home.y * k, w: w._home.w * k };
+    });
+    setPos(folder, Math.max(0, W - (lastW - folder._x)), folder._y);
+    lastW = W;
+  }
+
   function setPos(w, x, y) {
     w._x = x; w._y = y;
     w.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
@@ -1081,7 +1103,7 @@ var TICKER = [
   /* Remember each visitor's arrangement (positions, sizes, stacking, phone view,
      folder, About window) in their own browser, so it is still there when they
      come back from a project page or return to the site another day. */
-  var STORE = 'maia-desk-v2', ready = false, st;
+  var STORE = 'maia-desk-v3', ready = false, st;
   function saveSoon() { if (!ready) return; clearTimeout(st); st = setTimeout(save, 250); }
   function save() {
     if (!ready) return;
@@ -1641,7 +1663,7 @@ var TICKER = [
   });
 
   var t;
-  window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { place(false); }, 120); });
+  window.addEventListener('resize', function () { if (t) return; t = requestAnimationFrame(function () { t = 0; place(false); }); });   /* follows the browser as it resizes */
   window.addEventListener('load', fitDesk);
   place(true);
   restore();
