@@ -982,14 +982,14 @@ var TICKER = [
   /* Layouts in % of desk width: [left, top, width]. Listed bottom to top.
      The wide layout keeps the top-right corner clear for the folder. */
   var WIDE = {
-    nature:  [39.1,  1.1, 28.3],
-    tama:    [34.85, 22.2, 18.35],
-    good:    [5.25,  4.65, 37],
-    beer:    [71.05, 10.5, 20.55],
-    fetch:   [50.5, 14.45, 21.7],
-    sweat:   [12.35, 26.85, 26.6],
-    prayers: [48.2, 31.8, 20.45],
-    notes:   [73.7, 32.5, 16.25]
+    prayers: [49.1, 32.5, 20.95],
+    tama:    [35.5, 22.75, 18.7],
+    fetch:   [49.55, 14,  22.25],
+    nature:  [39.8,  1.1, 28.9],
+    good:    [5.2,   4.75, 37.85],
+    beer:    [70.45, 6.95, 21.1],
+    sweat:   [12.45, 27.45, 27.25],
+    notes:   [74.95, 31.25, 16.6]
   };
   var NARROW = {      /* starts below the folder */
     good:    [0,    0, 94],
@@ -1002,7 +1002,7 @@ var TICKER = [
     notes:   [6,  322, 94]
   };
   var ORDER = ['good','beer','nature','sweat','tama','prayers','fetch','notes'];      /* phone: bottom to top */
-  var WIDE_ORDER = ['nature','tama','good','beer','fetch','sweat','prayers','notes']; /* desktop: bottom to top */
+  var WIDE_ORDER = ['prayers','tama','fetch','nature','good','beer','sweat','notes']; /* desktop: bottom to top */
   var mode = null;
 
   function isNarrow() { return desk.clientWidth < 700; }
@@ -1103,7 +1103,7 @@ var TICKER = [
   /* Remember each visitor's arrangement (positions, sizes, stacking, phone view,
      folder, About window) in their own browser, so it is still there when they
      come back from a project page or return to the site another day. */
-  var STORE = 'maia-desk-v3', ready = false, st;
+  var STORE = 'maia-desk-v4', ready = false, st;
   function saveSoon() { if (!ready) return; clearTimeout(st); st = setTimeout(save, 250); }
   function save() {
     if (!ready) return;
