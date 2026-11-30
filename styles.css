@@ -434,6 +434,8 @@ img { max-width: 100%; height: auto; display: block; }
 .project__video--poster:focus-visible .project__play { transform: scale(1.08); }
 .project__video--poster:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
 @media (max-width: 720px) { .project__play { transform: scale(.75); } .project__video--poster:hover .project__play { transform: scale(.8); } }
+.project__play--center { top: 50%; }
+.project__video--dim img { filter: brightness(.7); }
 .project__press ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.5rem; flex-wrap: wrap; }
 .project__press a {
   color: inherit;
