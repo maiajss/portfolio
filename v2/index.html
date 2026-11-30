@@ -235,6 +235,12 @@ button { font: inherit; color: inherit; }
 .icon.is-dragging .icon__folder { opacity: .85; }
 .icon:focus-visible { outline: 2px solid var(--select); outline-offset: 2px; }
 
+/* Project folders: a closed window waits on the desk as a folder named after it */
+.icon--mini { z-index: 90000; width: 108px; }
+.icon--mini .icon__label { text-align: center; max-width: 104px; white-space: normal; }
+.icon--mini.is-bag .icon__folder { display: flex; justify-content: center; align-items: flex-end; }
+.icon--mini.is-bag .icon__folder img { height: 66px; width: auto; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+
 /* ---------- Windows ---------- */
 .win {
   position: absolute;
@@ -287,9 +293,9 @@ button { font: inherit; color: inherit; }
 }
 .win__max svg { position: absolute; inset: -1px; width: 12px; height: 12px; fill: currentColor; }
 .win__max:hover, .win__max[aria-pressed="true"] { background: var(--bar-fg-front); color: var(--chrome); }
-/* Close box: only shown while a window is full page; it returns to the desktop */
-.win__close { display: none; }
-.win.is-full .win__close, .win.is-peek .win__close, .win.is-expanded .win__close, .win--doc .win__close {
+/* Close box on every window: on the desk it tucks the window away into a folder;
+   in the enlarged or full page views it puts the window back on the desk */
+.win__close {
   display: block;
   flex: none;
   position: relative;
@@ -302,7 +308,7 @@ button { font: inherit; color: inherit; }
   color: var(--bar-fg-front);
   cursor: pointer;
 }
-.win.is-full .win__close::before, .win.is-peek .win__close::before, .win.is-expanded .win__close::before, .win--doc .win__close::before { content: ""; position: absolute; inset: -8px; }
+.win__close::before { content: ""; position: absolute; inset: -8px; }
 .win__close svg { position: absolute; inset: -1px; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.2; }
 .win__close:hover { background: var(--bar-fg-front); color: var(--chrome); }
 .win__close:focus-visible { outline: 2px solid var(--select); outline-offset: 2px; }
@@ -795,18 +801,130 @@ var TICKER = [
   var wins = Array.prototype.slice.call(desk.querySelectorAll('.win'));
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var z = 10;
+  /* Closed windows become folders on the desk, filed from the top left down in two
+     columns (across the top on a phone). Click a folder to open the window again where
+     it was; drag a folder to put it anywhere. */
+  var FOLDER_SVG = folder.querySelector('svg').outerHTML;
+  var minis = [], miniOf = {}, minOrder = [];
+  wins.forEach(function (w) {
+    if (w === about) return;
+    var id = w.getAttribute('data-id');
+    var title = w.querySelector('.win__name').textContent.replace(/\.[a-z0-9]+$/i, '');
+    var m = document.createElement('button');
+    m.type = 'button';
+    m.className = 'icon icon--mini' + (id === 'good' ? ' is-bag' : '');
+    m.hidden = true;
+    m.setAttribute('aria-label', 'Open ' + title);
+    m.innerHTML = '<span class="icon__folder" aria-hidden="true">' +
+      (id === 'good' ? '<img src="../assets/projects/the-good-shit-bag.png" alt="" width="45" height="66">' : FOLDER_SVG) +
+      '</span><span class="icon__label"></span>';
+    m.querySelector('.icon__label').textContent = title;
+    m._win = w;
+    desk.appendChild(m);
+    minis.push(m); miniOf[id] = m;
+    var md = null;
+    m.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      e.stopPropagation(); e.preventDefault();
+      minis.forEach(function (o) { o.classList.remove('is-selected'); });
+      folder.classList.remove('is-selected');
+      m.classList.add('is-selected');
+      md = { sx: e.clientX, sy: e.clientY, ox: m._x, oy: m._y, moved: false, id: e.pointerId };
+      m.setPointerCapture(e.pointerId);
+    });
+    m.addEventListener('pointermove', function (e) {
+      if (!md || e.pointerId !== md.id) return;
+      var dx = e.clientX - md.sx, dy = e.clientY - md.sy;
+      if (!md.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+      md.moved = true;
+      m.classList.add('is-dragging');
+      var W = desk.clientWidth;
+      setPos(m, Math.min(Math.max(md.ox + dx, -10), W - m.offsetWidth + 10), Math.max(md.oy + dy, 0));
+      m._moved = true;
+      fitDesk();
+    });
+    function endMini(e) {
+      if (!md || e.pointerId !== md.id) return;
+      var moved = md.moved; md = null;
+      m.classList.remove('is-dragging');
+      if (!moved && e.type === 'pointerup') unminimize(w);
+    }
+    m.addEventListener('pointerup', endMini);
+    m.addEventListener('pointercancel', endMini);
+    m.addEventListener('click', function (e) { if (e.detail === 0) unminimize(w); });   /* keyboard */
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (!e.target.closest('.icon--mini')) minis.forEach(function (o) { o.classList.remove('is-selected'); });
+  });
+  function slot(i) {
+    if (isNarrow()) {          /* a phone: across the top, after the About folder */
+      var per = Math.max(2, Math.floor((desk.clientWidth + 4) / 100)), k = i + 1;
+      return { x: (k % per) * 100 - 4, y: Math.floor(k / per) * 112 };
+    }
+    var rows = Math.max(4, Math.ceil(minis.length / 2));
+    return { x: Math.floor(i / rows) * 112, y: (i % rows) * 116 };
+  }
+  function layoutMinis() {
+    var i = 0;
+    minOrder.forEach(function (id) {
+      var m = miniOf[id];
+      if (!m._moved) { var p = slot(i); setPos(m, p.x, p.y); }
+      i++;
+    });
+  }
+  function resetMinis() {
+    minOrder = [];
+    minis.forEach(function (m) { m.hidden = true; m._moved = false; m.classList.remove('is-selected'); });
+  }
+  function minimize(w) {
+    var id = w.getAttribute('data-id'), m = miniOf[id];
+    if (!m || w.hidden) return;
+    var from = w.getBoundingClientRect();
+    if (w.classList.contains('is-expanded')) {   /* a stretched window goes back to its own size first */
+      w.classList.remove('is-expanded');
+      w.style.width = w._home.w + 'px';
+      w.style.height = '';
+      w.classList.remove('is-sized');
+    }
+    w.hidden = true;
+    minOrder.push(id);
+    m.hidden = false;
+    m._moved = false;
+    layoutMinis();
+    if (!reduceMotion && m.animate) {
+      var to = m.getBoundingClientRect();
+      m.animate([
+        { transformOrigin: 'top left', opacity: 0.2, transform: 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) ' + m.style.transform + ' scale(' + (from.width / to.width) + ')' },
+        { transformOrigin: 'top left', opacity: 1, transform: m.style.transform }
+      ], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+    fitDesk();
+  }
+  function unminimize(w) {
+    var id = w.getAttribute('data-id'), m = miniOf[id];
+    var from = m.getBoundingClientRect();
+    minOrder = minOrder.filter(function (x) { return x !== id; });
+    m.hidden = true;
+    m.classList.remove('is-selected');
+    m._moved = false;
+    layoutMinis();
+    w.hidden = false;
+    front(w);
+    flip(w, from);
+    fitDesk();
+  }
 
   /* Layouts in % of desk width: [left, top, width]. Listed bottom to top.
      The wide layout keeps the top-right corner clear for the folder. */
   var WIDE = {
-    good:    [0,   1,  42],
-    beer:    [62,  0,  24],
-    nature:  [27, 11,  37],
-    sweat:   [3,  29,  28],
-    tama:    [63, 20,  31],
-    prayers: [31, 37,  31],
-    fetch:   [64, 45,  30],
-    notes:   [5,  53,  30]
+    nature:  [40,  1.3, 35.1],
+    beer:    [57,  16.6, 37.9],
+    sweat:   [10.4, 44.2, 26.5],
+    tama:    [28.5, 28.6, 31],
+    fetch:   [53.3, 23.8, 28.3],
+    good:    [3.9,  6.5, 53.2],
+    notes:   [71.8, 48.8, 25],
+    prayers: [47,  39.4, 29.4]
   };
   var NARROW = {      /* starts below the folder */
     good:    [0,    0, 94],
@@ -818,7 +936,8 @@ var TICKER = [
     fetch:   [0,  262, 92],
     notes:   [6,  302, 94]
   };
-  var ORDER = ['good','beer','nature','sweat','tama','prayers','fetch','notes'];
+  var ORDER = ['good','beer','nature','sweat','tama','prayers','fetch','notes'];      /* phone: bottom to top */
+  var WIDE_ORDER = ['nature','beer','sweat','tama','fetch','good','notes','prayers']; /* desktop: bottom to top */
   var mode = null;
 
   function isNarrow() { return desk.clientWidth < 700; }
@@ -833,9 +952,12 @@ var TICKER = [
     var offset = narrow ? 112 : 0;
     setPos(folder, narrow ? -4 : W - 104, 0);
     folder.style.zIndex = 5;
-    ORDER.forEach(function (id, i) {
+    var order = narrow ? ORDER : WIDE_ORDER;
+    resetMinis();
+    order.forEach(function (id, i) {
       var w = desk.querySelector('[data-id="' + id + '"]');
       var p = L[id];
+      w.hidden = false;
       toggleMobile(w, true);
       w.style.width = (p[2] * W / 100) + 'px';
       setPos(w, p[0] * W / 100, p[1] * W / 100 + offset);
@@ -848,8 +970,8 @@ var TICKER = [
     about.hidden = true;
     about.style.height = '';
     about.classList.remove('is-sized');
-    z = 10 + ORDER.length;
-    front(desk.querySelector('[data-id="notes"]'));
+    z = 10 + order.length;
+    front(desk.querySelector('[data-id="' + order[order.length - 1] + '"]'));
     fitDesk();
   }
 
@@ -865,6 +987,7 @@ var TICKER = [
       bottom = Math.max(bottom, w._y + w.offsetHeight);
     });
     bottom = Math.max(bottom, folder._y + folder.offsetHeight);
+    minis.forEach(function (m) { if (!m.hidden) bottom = Math.max(bottom, m._y + m.offsetHeight); });
     desk.style.height = (bottom + 80) + 'px';
     saveSoon();
   }
@@ -880,13 +1003,17 @@ var TICKER = [
     var data = { mode: mode, W: W, z: z, wins: {}, folder: { x: folder._x / W, y: folder._y / W, z: +folder.style.zIndex || 5 } };
     wins.forEach(function (w) {
       data.wins[w.getAttribute('data-id')] = {
-        x: w._x / W, y: w._y / W, w: (w.classList.contains('is-peek') ? w._peek.w : w.offsetWidth) / W,
+        x: w._x / W, y: w._y / W, w: (w.classList.contains('is-peek') ? w._peek.w : w.hidden ? (parseFloat(w.style.width) || 0) : w.offsetWidth) / W,
         h: w.style.height ? parseFloat(w.style.height) / W : 0,
         z: +w.style.zIndex || 10,
         mobile: w.classList.contains('is-mobile'),
         before: w._beforeMobile ? { w: w._beforeMobile.w / W, x: w._beforeMobile.x / W } : null,
         hidden: w.hidden, sized: w.classList.contains('is-sized')
       };
+    });
+    data.minis = minOrder.map(function (id) {
+      var m = miniOf[id];
+      return { id: id, x: m._moved ? m._x / W : null, y: m._moved ? m._y / W : null };
     });
     try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e) {}
   }
@@ -910,6 +1037,17 @@ var TICKER = [
       w.style.zIndex = d.z;
     });
     if (data.folder) { setPos(folder, data.folder.x * W, data.folder.y * W); folder.style.zIndex = data.folder.z; }
+    resetMinis();
+    (data.minis || []).forEach(function (d) {
+      var w = desk.querySelector('[data-id="' + d.id + '"]'), m = miniOf[d.id];
+      if (!w || !m) return;
+      w.hidden = true;
+      minOrder.push(d.id);
+      m.hidden = false;
+      if (d.x !== null && d.x !== undefined) { m._moved = true; setPos(m, d.x * W, d.y * W); }
+    });
+    wins.forEach(function (w) { if (w !== about && w.hidden && minOrder.indexOf(w.getAttribute('data-id')) < 0) w.hidden = false; });
+    layoutMinis();
     z = Math.max(z, data.z || 0);
     wins.forEach(function (o) { o.classList.remove('is-front'); });
     var top = wins.filter(function (w) { return !w.hidden; })
@@ -977,14 +1115,14 @@ var TICKER = [
     var close = document.createElement('button');
     close.type = 'button';
     close.className = 'win__close';
-    close.setAttribute('aria-label', 'Close full page');
+    close.setAttribute('aria-label', 'Close ' + w.querySelector('.win__name').textContent);
     close.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 3.5l5 5M8.5 3.5l-5 5"/></svg>';
     if (w === about) close.setAttribute('aria-label', 'Close About');
     close.addEventListener('click', function () {
       if (w.classList.contains('is-peek')) { unpeek(); return; }
-      if (w.classList.contains('is-expanded')) { goHome(w); return; }
-      if (w.classList.contains('is-full')) toggleFull(w);
-      if (w === about) { about.hidden = true; fitDesk(); }   /* the About window can always be closed */
+      if (w.classList.contains('is-full')) { toggleFull(w); return; }
+      if (w === about) { about.hidden = true; fitDesk(); return; }   /* the About window can always be closed */
+      minimize(w);
     });
     w.querySelector('.win__bar').insertBefore(close, w.querySelector('.win__max'));
     var mob = w.querySelector('.win__mobile');
