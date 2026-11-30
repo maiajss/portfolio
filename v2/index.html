@@ -240,6 +240,9 @@ button { font: inherit; color: inherit; }
 .icon--mini .icon__label { text-align: center; max-width: 104px; white-space: normal; }
 .icon--mini.is-bag .icon__folder { display: flex; justify-content: center; align-items: flex-end; }
 .icon--mini.is-bag .icon__folder img { height: 66px; width: auto; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+.icon--mini .art--lcd, :root[data-mode="lcd"] .icon--mini .art--crt { display: none !important; }
+:root[data-mode="lcd"] .icon--mini .art--lcd { display: block !important; }
+.icon--mini .art--crt, .icon--mini .art--lcd { filter: none !important; }
 
 /* ---------- Windows ---------- */
 .win {
@@ -806,17 +809,25 @@ var TICKER = [
      it was; drag a folder to put it anywhere. */
   var FOLDER_SVG = folder.querySelector('svg').outerHTML;
   var minis = [], miniOf = {}, minOrder = [];
+  /* Some projects get their own desktop icon instead of a plain folder */
+  var ART = {
+    good: '<img src="../assets/projects/the-good-shit-bag.png" alt="" width="45" height="66">',
+    nature: '<img class="art--crt" src="../assets/projects/conservation-international-white.png" alt="" width="59" height="66">' +
+            '<img class="art--lcd" src="../assets/projects/conservation-international-grey.png" alt="" width="59" height="66">'
+  };
+  /* folders always file in this order, top left first */
+  var MINI_ORDER = ['good', 'nature', 'beer', 'sweat', 'prayers', 'tama', 'fetch', 'notes'];
   wins.forEach(function (w) {
     if (w === about) return;
     var id = w.getAttribute('data-id');
     var title = w.querySelector('.win__name').textContent.replace(/\.[a-z0-9]+$/i, '');
     var m = document.createElement('button');
     m.type = 'button';
-    m.className = 'icon icon--mini' + (id === 'good' ? ' is-bag' : '');
+    m.className = 'icon icon--mini' + (ART[id] ? ' is-bag' : '');
     m.hidden = true;
     m.setAttribute('aria-label', 'Open ' + title);
     m.innerHTML = '<span class="icon__folder" aria-hidden="true">' +
-      (id === 'good' ? '<img src="../assets/projects/the-good-shit-bag.png" alt="" width="45" height="66">' : FOLDER_SVG) +
+      (ART[id] || FOLDER_SVG) +
       '</span><span class="icon__label"></span>';
     m.querySelector('.icon__label').textContent = title;
     m._win = w;
@@ -888,6 +899,7 @@ var TICKER = [
     }
     w.hidden = true;
     minOrder.push(id);
+    minOrder.sort(function (a, b) { return MINI_ORDER.indexOf(a) - MINI_ORDER.indexOf(b); });
     m.hidden = false;
     m._moved = false;
     layoutMinis();
