@@ -1762,6 +1762,11 @@ var TICKER = [
   window.addEventListener('load', fitDesk);
   place(true);
   restore();
+  /* never an empty desk: if a saved state shows no projects at all, start fresh */
+  if (!wins.some(function (w) { return w !== about && !w.hidden; }) && !minis.some(function (m) { return !m.hidden; })) {
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    place(true);
+  }
   wins.forEach(markExpanded);
   ready = true;
   fitDesk();
