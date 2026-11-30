@@ -289,7 +289,7 @@ button { font: inherit; color: inherit; }
 .win__max:hover, .win__max[aria-pressed="true"] { background: var(--bar-fg-front); color: var(--chrome); }
 /* Close box: only shown while a window is full page; it returns to the desktop */
 .win__close { display: none; }
-.win.is-full .win__close, .win.is-peek .win__close, .win--doc .win__close {
+.win.is-full .win__close, .win.is-peek .win__close, .win.is-expanded .win__close, .win--doc .win__close {
   display: block;
   flex: none;
   position: relative;
@@ -302,7 +302,7 @@ button { font: inherit; color: inherit; }
   color: var(--bar-fg-front);
   cursor: pointer;
 }
-.win.is-full .win__close::before, .win.is-peek .win__close::before, .win--doc .win__close::before { content: ""; position: absolute; inset: -8px; }
+.win.is-full .win__close::before, .win.is-peek .win__close::before, .win.is-expanded .win__close::before, .win--doc .win__close::before { content: ""; position: absolute; inset: -8px; }
 .win__close svg { position: absolute; inset: -1px; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.2; }
 .win__close:hover { background: var(--bar-fg-front); color: var(--chrome); }
 .win__close:focus-visible { outline: 2px solid var(--select); outline-offset: 2px; }
@@ -810,6 +810,8 @@ var TICKER = [
       toggleMobile(w, true);
       w.style.width = (p[2] * W / 100) + 'px';
       setPos(w, p[0] * W / 100, p[1] * W / 100 + offset);
+      w._home = { x: p[0] * W / 100, y: p[1] * W / 100 + offset, w: p[2] * W / 100 };
+      w.classList.remove('is-expanded');
       w.style.zIndex = 10 + i;
     });
     wins.forEach(function (o) { o.classList.remove('is-full'); });
@@ -951,6 +953,7 @@ var TICKER = [
     if (w === about) close.setAttribute('aria-label', 'Close About');
     close.addEventListener('click', function () {
       if (w.classList.contains('is-peek')) { unpeek(); return; }
+      if (w.classList.contains('is-expanded')) { goHome(w); return; }
       if (w.classList.contains('is-full')) toggleFull(w);
       if (w === about) { about.hidden = true; fitDesk(); }   /* the About window can always be closed */
     });
@@ -1093,6 +1096,27 @@ var TICKER = [
     });
     if (window.ResizeObserver) new ResizeObserver(update).observe(track);
   }
+
+  /* A window made bigger than its starting size counts as expanded: it gets the close
+     box, and the close box or a click on the empty desktop puts it back where it began. */
+  function markExpanded(w) {
+    if (!w._home || w === about) return;
+    w.classList.toggle('is-expanded', w.offsetWidth > w._home.w * 1.1);
+  }
+  function goHome(w) {
+    if (!w._home) return;
+    var from = w.getBoundingClientRect();
+    w.classList.remove('is-expanded');
+    w.style.width = w._home.w + 'px';
+    setPos(w, w._home.x, w._home.y);
+    flip(w, from);
+    fitDesk();
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;                        /* only the empty desktop itself */
+    if (t !== desk && t !== document.body && t !== document.documentElement && !(t.closest && t.closest('#wall'))) return;
+    wins.forEach(function (w) { if (w.classList.contains('is-expanded')) goHome(w); });
+  });
 
   /* Click a window: it grows in the middle of the screen; click anywhere off it (or Esc) to put it back. */
   var veil = document.createElement('div');
@@ -1244,6 +1268,7 @@ var TICKER = [
   }
   function endResize(e) {
     if (!rs || e.pointerId !== rs.id) return;
+    markExpanded(rs.w);
     rs.w.classList.remove('is-resizing');
     document.body.classList.remove('is-resizing');
     rs.el.removeEventListener('pointermove', onResize);
@@ -1350,6 +1375,7 @@ var TICKER = [
   window.addEventListener('load', fitDesk);
   place(true);
   restore();
+  wins.forEach(markExpanded);
   ready = true;
   fitDesk();
   window.addEventListener('pagehide', save);
