@@ -942,11 +942,11 @@ var TICKER = [
       var moved = md.moved; md = null;
       if (moved) markMessy();
       m.classList.remove('is-dragging');
-      if (!moved && e.type === 'pointerup') unminimize(w);
+      if (!moved && e.type === 'pointerup') openFromFolder(w);
     }
     m.addEventListener('pointerup', endMini);
     m.addEventListener('pointercancel', endMini);
-    m.addEventListener('click', function (e) { if (e.detail === 0) unminimize(w); });   /* keyboard */
+    m.addEventListener('click', function (e) { if (e.detail === 0) openFromFolder(w); });   /* keyboard */
   });
   document.addEventListener('pointerdown', function (e) {
     if (!e.target.closest('.icon--mini')) minis.forEach(function (o) { o.classList.remove('is-selected'); });
@@ -1049,6 +1049,21 @@ var TICKER = [
         { transformOrigin: 'top left', opacity: 1, transform: m.style.transform }
       ], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
+    fitDesk();
+  }
+  /* A folder opens straight to its project page; closing the project puts it back in its folder */
+  function openFromFolder(w) {
+    unpeek();
+    var id = w.getAttribute('data-id'), m = miniOf[id];
+    minOrder = minOrder.filter(function (x) { return x !== id; });
+    m.hidden = true;
+    m.classList.remove('is-selected');
+    m._moved = false;
+    layoutMinis();
+    w.hidden = false;
+    w._fromFolder = true;
+    front(w);
+    openProject(w);
     fitDesk();
   }
   function unminimize(w) {
@@ -1437,6 +1452,7 @@ var TICKER = [
       minOrder = minOrder.filter(function (x) { return x !== nid; });
       if (miniOf[nid]) { miniOf[nid].hidden = true; miniOf[nid]._moved = false; }
       nw.hidden = false;
+      nw._fromFolder = true;
       layoutMinis();
     }
     if (wasFull) { toggleFull(nw); return; }
@@ -1620,6 +1636,7 @@ var TICKER = [
     w.style.left = ''; w.style.top = '';
     w.style.width = w._peek.w + 'px';
     setPos(w, w._x, w._y);
+    if (w._fromFolder) { w._fromFolder = false; minimize(w); return; }
     flip(w, from);
   }
   veil.addEventListener('click', unpeek);
