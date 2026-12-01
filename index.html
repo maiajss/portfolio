@@ -1385,8 +1385,23 @@ var TICKER = [
       f.title = w.querySelector('.win__name').textContent;
       f.src = btn.getAttribute('data-src');
       f.addEventListener('load', function () {
-        /* links inside the window open in the whole tab */
-        try { f.contentDocument.querySelectorAll('a[href]').forEach(function (a) { if (!a.target) a.target = '_top'; }); } catch (e) {}
+        /* links inside the window open in the whole tab, except the page's own
+           "All work" (back to the desktop) and "Next project" (the next window, in
+           the folders' order), which stay on the desktop */
+        try {
+          f.contentDocument.querySelectorAll('a[href]').forEach(function (a) { if (!a.target) a.target = '_top'; });
+          f.contentDocument.addEventListener('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[href]');
+            if (!a) return;
+            var href = a.getAttribute('href') || '';
+            if (/(^|\/)index\.html$|^\.\.\/?$/.test(href) || a.classList.contains('project__back')) {
+              e.preventDefault(); allWork(); return;
+            }
+            if (/next project/i.test(a.textContent) || /^[a-z0-9-]+\.html$/i.test(href)) {
+              e.preventDefault(); nextProject(w);
+            }
+          });
+        } catch (e) {}
         /* a project can have its own page colour on the desktop (data-bg) */
         var bg = btn.getAttribute('data-bg'), fg = btn.getAttribute('data-fg');
         if (bg) try {
@@ -1401,6 +1416,33 @@ var TICKER = [
       w.insertBefore(phone, w.querySelector('.rz'));
     }
     return phone;
+  }
+
+  /* "All work": every window back on the desk in the default layout */
+  function allWork() {
+    unpeek();
+    wins.forEach(function (o) { if (o.classList.contains('is-full')) toggleFull(o); });
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    place(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  /* "Next project": the next window in the folders' order opens in the same view */
+  function nextProject(w) {
+    var id = w.getAttribute('data-id');
+    var nid = MINI_ORDER[(MINI_ORDER.indexOf(id) + 1) % MINI_ORDER.length];
+    var nw = desk.querySelector('[data-id="' + nid + '"]');
+    if (!nw) return;
+    var wasFull = w.classList.contains('is-full');
+    if (nw.hidden) {                 /* tucked away in a folder: take it back out */
+      minOrder = minOrder.filter(function (x) { return x !== nid; });
+      if (miniOf[nid]) { miniOf[nid].hidden = true; miniOf[nid]._moved = false; }
+      nw.hidden = false;
+      layoutMinis();
+    }
+    if (wasFull) { toggleFull(nw); return; }
+    unpeek();
+    front(nw);
+    openProject(nw);
   }
 
   /* Classic scroll bar beside the project page. The page's own scroll bar is hidden
