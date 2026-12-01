@@ -1943,15 +1943,17 @@ var TICKER = [
   bU.addEventListener('click', function () { styleText({ textDecoration: on(bU) ? 'none' : 'underline' }); });
 
   /* The broom shows up once the visitor moves, resizes or closes something.
-     With any project window still open it puts the whole desk back the way it started.
+     With any project window still open it tucks them all away into folders.
      With every window tucked away it files the folders a new way on each press. */
   tidyBtn.addEventListener('click', function () {
     var open = wins.some(function (w) { return w !== about && !w.hidden; });
-    if (open) {
-      try { localStorage.removeItem(STORE); } catch (e) {}
-      place(true);
-      messy = false;
-      tidyBtn.hidden = true;
+    if (open) {              /* tuck every open window away into its folder */
+      unpeek();
+      wins.forEach(function (w) { if (w.classList.contains('is-full')) toggleFull(w); });
+      MINI_ORDER.forEach(function (id) {
+        var w = desk.querySelector('[data-id="' + id + '"]');
+        if (w && !w.hidden) minimize(w);
+      });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
