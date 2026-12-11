@@ -901,6 +901,10 @@ var TICKER = [
   /* folders always file in this order, top left first */
   /* each project has its own fixed spot: down the left column, then down the right */
   var MINI_ORDER = ['good', 'nature', 'beer', 'fetch', 'prayers', 'sweat', 'tama', 'notes'];
+  /* a phone files them in three columns, top to bottom, with the About folder in the
+     bottom right once every project is in its folder */
+  var PHONE_COLS = [['good', 'beer', 'sweat', 'fetch'], ['nature', 'prayers', 'tama'], ['notes']];
+  var PHONE_ABOUT = { col: 2, row: 3 };
   wins.forEach(function (w) {
     if (w === about) return;
     var id = w.getAttribute('data-id');
@@ -1010,13 +1014,30 @@ var TICKER = [
   function slot(id) {
     if (groupSlots && groupSlots[id]) return groupSlots[id];
     var i = MINI_ORDER.indexOf(id), rows = Math.ceil(MINI_ORDER.length / 2);
-    if (isNarrow()) {          /* a phone: two columns, below the About folder */
-      var W = desk.clientWidth, cw = Math.min(SLOT_W, W / 2);
-      return { x: (i < rows ? 0 : cw) + (cw - 144) / 2, y: 112 + (i % rows) * SLOT_H };
+    if (isNarrow()) {          /* a phone: three columns (see PHONE_COLS) */
+      var W = desk.clientWidth, cw = Math.min(SLOT_W, W / 3), top0 = aboutInGrid() ? 0 : 112;
+      for (var c = 0; c < PHONE_COLS.length; c++) {
+        var r = PHONE_COLS[c].indexOf(id);
+        if (r >= 0) return { x: c * cw + (cw - 144) / 2, y: top0 + r * SLOT_H };
+      }
     }
     return { x: Math.floor(i / rows) * SLOT_W, y: (i % rows) * SLOT_H };
   }
+  /* On a phone, with every project tucked into its folder and the folders in their
+     own arrangement, the About folder joins them in the bottom right. Otherwise it
+     sits at the top left, above the windows. Once dragged, it stays where it was put. */
+  function aboutInGrid() {
+    return isNarrow() && !groupSlots && wins.every(function (w) { return w === about || w.hidden; });
+  }
+  function placeFolder() {
+    if (!isNarrow() || folder._moved) return;
+    if (aboutInGrid()) {
+      var cw = Math.min(SLOT_W, desk.clientWidth / 3);
+      setPos(folder, PHONE_ABOUT.col * cw + (cw - 104) / 2, PHONE_ABOUT.row * SLOT_H + 8);   /* labels line up with the row */
+    } else setPos(folder, -4, 0);
+  }
   function layoutMinis() {
+    placeFolder();
     minOrder.forEach(function (id) {
       var m = miniOf[id];
       if (!m._moved) { var p = slot(id); setPos(m, p.x, p.y); }
@@ -1129,6 +1150,7 @@ var TICKER = [
     var L = narrow ? NARROW : WIDE;
     var offset = narrow ? 112 : 0;
     setPos(folder, narrow ? -4 : W - 104, 0);
+    folder._moved = false;
     folder.style.zIndex = 5;
     var order = narrow ? ORDER : WIDE_ORDER;
     resetMinis();
@@ -1225,7 +1247,7 @@ var TICKER = [
   function save() {
     if (!ready) return;
     var W = desk.clientWidth;
-    var data = { mode: mode, W: W, z: z, wins: {}, folder: { x: folder._x / W, y: folder._y / W, z: +folder.style.zIndex || 5 } };
+    var data = { mode: mode, W: W, z: z, wins: {}, folder: { x: folder._x / W, y: folder._y / W, z: +folder.style.zIndex || 5, moved: !!folder._moved } };
     wins.forEach(function (w) {
       data.wins[w.getAttribute('data-id')] = {
         x: w._x / W, y: w._y / W, w: (w.classList.contains('is-peek') ? w._peek.w : w.hidden ? (parseFloat(w.style.width) || 0) : w.offsetWidth) / W,
@@ -1266,7 +1288,7 @@ var TICKER = [
       setPos(w, d.x * W, d.y * W);
       w.style.zIndex = d.z;
     });
-    if (data.folder) { setPos(folder, data.folder.x * W, data.folder.y * W); folder.style.zIndex = 5; }
+    if (data.folder) { setPos(folder, data.folder.x * W, data.folder.y * W); folder._moved = !!data.folder.moved; folder.style.zIndex = 5; }
     resetMinis();
     (data.minis || []).forEach(function (d) {
       var w = desk.querySelector('[data-id="' + d.id + '"]'), m = miniOf[d.id];
@@ -1792,7 +1814,7 @@ var TICKER = [
     if (!fdrag || e.pointerId !== fdrag.id) return;
     var moved = fdrag.moved;
     fdrag = null;
-    if (moved) markMessy();
+    if (moved) { markMessy(); folder._moved = true; }
     folder.classList.remove('is-dragging');
     if (!moved && e.type === 'pointerup') openAbout();
   }
