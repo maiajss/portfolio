@@ -40,8 +40,55 @@ ASCII, from the hills of Acquapendente.
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Maia Swift | Art Director</title>
-<meta name="description" content="Portfolio of Maia Swift, art director.">
+<title>Maia Swift, Art Director | Portfolio</title>
+<meta name="description" content="Maia Swift is an art director. Award-winning advertising for Miller Lite, Modelo, Conservation International and Best Friends Animal Society.">
+<meta name="author" content="Maia Swift">
+<link rel="canonical" href="https://www.maiamade.it/">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="Maia Swift">
+<meta property="og:title" content="Maia Swift, Art Director">
+<meta property="og:description" content="Portfolio of Maia Swift, art director.">
+<meta property="og:url" content="https://www.maiamade.it/">
+<meta property="og:image" content="https://www.maiamade.it/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Maia Swift's portfolio, laid out as a computer desktop">
+<meta property="profile:first_name" content="Maia">
+<meta property="profile:last_name" content="Swift">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Maia Swift, Art Director">
+<meta name="twitter:description" content="Portfolio of Maia Swift, art director.">
+<meta name="twitter:image" content="https://www.maiamade.it/assets/og-image.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://www.maiamade.it/#maia",
+      "name": "Maia Swift",
+      "jobTitle": "Art Director",
+      "url": "https://www.maiamade.it/",
+      "image": "https://www.maiamade.it/assets/side.png",
+      "alumniOf": { "@type": "CollegeOrUniversity", "name": "ArtCenter College of Design" },
+      "knowsAbout": ["Art direction", "Advertising", "Integrated campaigns"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://www.maiamade.it/#site",
+      "url": "https://www.maiamade.it/",
+      "name": "Maia Swift, Art Director",
+      "author": { "@id": "https://www.maiamade.it/#maia" }
+    },
+    {
+      "@type": "ProfilePage",
+      "url": "https://www.maiamade.it/",
+      "name": "Maia Swift, Art Director",
+      "mainEntity": { "@id": "https://www.maiamade.it/#maia" }
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -225,6 +272,12 @@ button { font: inherit; color: inherit; }
   margin-right: max(16px, env(safe-area-inset-right, 0px), 3vw);
   margin-top: 22px;
   min-height: calc(100vh - var(--menu-h) - 60px);
+}
+
+/* Page heading for search engines and screen readers; not shown on the desk */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
 }
 
 /* ---------- Desktop icon: the MAIA! folder ---------- */
@@ -712,6 +765,7 @@ a.mode__tidy { text-decoration: none; }
   </header>
 
   <main class="desk" id="desk" aria-label="Projects">
+    <h1 class="sr-only">Maia Swift, Art Director</h1>
     <button class="icon" id="folder" type="button" aria-label="Open About">
       <span class="icon__folder" aria-hidden="true">
         <svg viewBox="0 0 78 64">
