@@ -1033,7 +1033,10 @@ var TICKER = [
     if (!isNarrow() || folder._moved) return;
     if (aboutInGrid()) {
       var cw = Math.min(SLOT_W, desk.clientWidth / 3);
-      setPos(folder, PHONE_ABOUT.col * cw + (cw - 104) / 2, PHONE_ABOUT.row * SLOT_H + 8);   /* labels line up with the row */
+      /* the bottom right of the screen, never above the last row of folders */
+      var room = window.innerHeight - (desk.getBoundingClientRect().top + window.scrollY) - 38 - 20;
+      var y = Math.max(PHONE_ABOUT.row * SLOT_H + 8, room - (folder.offsetHeight || 104));
+      setPos(folder, PHONE_ABOUT.col * cw + (cw - 104) / 2, y);
     } else setPos(folder, -4, 0);
   }
   function layoutMinis() {
@@ -1198,6 +1201,14 @@ var TICKER = [
     about.classList.remove('is-sized');
     z = 10 + order.length;
     front(desk.querySelector('[data-id="' + order[order.length - 1] + '"]'));
+    if (narrow) {              /* a phone starts with every project in its folder */
+      MINI_ORDER.forEach(function (id) {
+        desk.querySelector('[data-id="' + id + '"]').hidden = true;
+        minOrder.push(id);
+        miniOf[id].hidden = false;
+      });
+      layoutMinis();
+    }
     fitDesk();
   }
 
@@ -1242,7 +1253,7 @@ var TICKER = [
   /* Remember each visitor's arrangement (positions, sizes, stacking, phone view,
      folder, About window) in their own browser, so it is still there when they
      come back from a project page or return to the site another day. */
-  var STORE = 'maia-desk-v4', ready = false, st;
+  var STORE = 'maia-desk-v5', ready = false, st;
   function saveSoon() { if (!ready) return; clearTimeout(st); st = setTimeout(save, 250); }
   function save() {
     if (!ready) return;
