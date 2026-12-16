@@ -116,25 +116,19 @@ ASCII, from the hills of Acquapendente.
 
     <section class="project__work" aria-labelledby="print">
       <h2 class="project__heading" id="print">Print</h2>
-
-      <h3 class="project__subhead">Bio aging</h3>
-      <div class="project__element">
-        <h4 class="project__label">The products: studio</h4>
-        <img class="project__img" src="../assets/projects/centrum-ads-studio.jpg" alt="Two Age Defy print ads: a hand holding the bottle inside the Protect, Cleanse, Power triangle on purple, and the pill among cells on lilac" width="1906" height="1289" loading="lazy">
-      </div>
-      <div class="project__element">
-        <h4 class="project__label">The products: lifestyle</h4>
-        <img class="project__img" src="../assets/projects/centrum-ads-lifestyle.jpg" alt="Two Age Defy print ads: a bottle pulled from a pocket inside the benefit triangle, and a woman opening the bottle at a kitchen table among cells" width="1896" height="1290" loading="lazy">
-      </div>
-      <div class="project__element">
-        <h4 class="project__label">The body</h4>
-        <img class="project__img" src="../assets/projects/centrum-ads-body.jpg" alt="Two Age Defy print ads: a woman reading on a sofa inside the benefit triangle, and a cyclist drinking water with benefit callouts" width="1900" height="1290" loading="lazy">
-      </div>
-
-      <h3 class="project__subhead">Holistic support</h3>
-      <div class="project__element">
-        <img class="project__img" src="../assets/projects/centrum-ads-holistic.jpg" alt="Two print ads with the solar system orbit: a woman reading on a sofa, and a cyclist drinking water, ringed by energy, digestion, immunity, mobility and cognition" width="1900" height="1290" loading="lazy">
-        <img class="project__img project__img--tall" src="../assets/projects/centrum-ad-holistic-pill.jpg" alt="Print ad: a Centrum pill on sage green at the center of the orbit system" width="946" height="1289" loading="lazy">
+      <div class="carousel carousel--print" aria-roledescription="carousel" aria-label="Print ads">
+        <div class="carousel__track" tabindex="0">
+          <img src="../assets/projects/centrum-ad-studio-pill.jpg" alt="Print ad: the Age Defy pill among cells on lilac" width="925" height="1289" loading="lazy">
+          <img src="../assets/projects/centrum-ad-holistic-pill.jpg" alt="Print ad: a Centrum pill on sage green at the center of the orbit system" width="946" height="1289" loading="lazy">
+          <img src="../assets/projects/centrum-ad-lifestyle-pocket.jpg" alt="Print ad: a bottle pulled from a pocket inside the Protect, Cleanse, Power triangle" width="940" height="1290" loading="lazy">
+          <img src="../assets/projects/centrum-ad-lifestyle-table.jpg" alt="Print ad: a woman opening the bottle at a kitchen table among cells" width="940" height="1289" loading="lazy">
+          <img src="../assets/projects/centrum-ad-body-cyclist.jpg" alt="Print ad: a cyclist drinking water, with benefit callouts" width="1001" height="1290" loading="lazy">
+          <img src="../assets/projects/centrum-ad-body-reading.jpg" alt="Print ad: a woman reading on a sofa inside the benefit triangle" width="884" height="1289" loading="lazy">
+        </div>
+        <div class="carousel__controls">
+          <button class="carousel__btn" type="button" data-dir="-1" aria-label="Previous ad">&larr;</button>
+          <button class="carousel__btn" type="button" data-dir="1" aria-label="Next ad">&rarr;</button>
+        </div>
       </div>
     </section>
 
@@ -166,5 +160,6 @@ ASCII, from the hills of Acquapendente.
       <a href="the-good-shit.html">Next project &rarr;</a>
     </nav>
   </main>
+  <script src="../assets/js/carousel.js" defer></script>
 </body>
 </html>
