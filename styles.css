@@ -507,15 +507,12 @@ h1, h2, p { text-wrap: pretty; }
    (three across on desktop, two on a phone) */
 .band--centrum { --col: calc((100% - 2rem) / 3); }
 .carousel--print .carousel__track { --gap: 1rem; }
-.carousel--print .carousel__track > img { width: var(--col); max-width: none; height: auto; align-self: flex-start; }
+.carousel--print .carousel__track > img { width: var(--col); max-width: none; height: auto; aspect-ratio: 940 / 1290; object-fit: cover; }
 .project__social--pair { grid-template-columns: repeat(2, var(--col)); justify-content: center; }
 @media (max-width: 720px) {
   .band--centrum { --col: calc((100% - 1rem) / 2); }
   .project__social--pair { grid-template-columns: 1fr 1fr; }
 }
 
-/* Auto-playing carousel (Centrum infographics) */
-.autoplay { display: grid; width: calc((min(100%, 1200px) - 2rem) / 3); }
-@media (max-width: 720px) { .autoplay { width: calc((100% - 1rem) / 2); } }
-.autoplay > img { grid-area: 1 / 1; width: 100%; height: auto; display: block; box-sizing: border-box; border: 1px solid #b8b8b8; opacity: 0; transition: opacity .6s ease; }
-.autoplay > img.is-active { opacity: 1; }
+/* Centrum infographics: three across, like the videos, with a thin line so the page shows */
+.project__infographics img { width: 100%; height: auto; display: block; border: 1px solid #b8b8b8; }
