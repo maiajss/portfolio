@@ -1353,6 +1353,9 @@ var TICKER = [
     var data;
     try { data = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { data = null; }
     if (!data || data.mode !== mode || !data.wins) return;
+    /* an untouched, unsorted desk is laid out afresh for this screen, so a layout
+       saved on a short window doesn't come back tiny on a tall one */
+    if (!data.messy && !(typeof data.sort === 'number' && data.sort >= 0)) return;
     var W = desk.clientWidth;
     if (data.messy) markMessy();
     sortMode = typeof data.sort === 'number' && data.sort < SORTS.length ? data.sort : -1;
