@@ -1330,7 +1330,7 @@ var TICKER = [
   function save() {
     if (!ready) return;
     var W = desk.clientWidth;
-    var data = { mode: mode, W: W, z: z, wins: {}, folder: { x: folder._x / W, y: folder._y / W, z: +folder.style.zIndex || 5, moved: !!folder._moved } };
+    var data = { mode: mode, W: W, H: window.innerHeight, z: z, wins: {}, folder: { x: folder._x / W, y: folder._y / W, z: +folder.style.zIndex || 5, moved: !!folder._moved } };
     wins.forEach(function (w) {
       data.wins[w.getAttribute('data-id')] = {
         x: w._x / W, y: w._y / W, w: (w.classList.contains('is-peek') ? w._peek.w : w.hidden ? (parseFloat(w.style.width) || 0) : w.offsetWidth) / W,
@@ -1353,6 +1353,9 @@ var TICKER = [
     var data;
     try { data = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { data = null; }
     if (!data || data.mode !== mode || !data.wins) return;
+    /* a layout is only brought back on the same screen size it was saved on;
+       a different screen gets the default layout made for it */
+    if (Math.abs((data.W || 0) - desk.clientWidth) > 1 || Math.abs((data.H || 0) - window.innerHeight) > 1) return;
     /* an untouched, unsorted desk is laid out afresh for this screen, so a layout
        saved on a short window doesn't come back tiny on a tall one */
     if (!data.messy && !(typeof data.sort === 'number' && data.sort >= 0)) return;
