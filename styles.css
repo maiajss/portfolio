@@ -508,3 +508,8 @@ h1, h2, p { text-wrap: pretty; }
 @media (max-width: 720px) {
   .carousel--print .carousel__track > img { height: min(55vh, 400px); }
 }
+
+/* Auto-playing carousel (Centrum infographics) */
+.autoplay { display: grid; max-width: min(100%, 520px); }
+.autoplay > img { grid-area: 1 / 1; width: 100%; height: auto; display: block; opacity: 0; transition: opacity .6s ease; }
+.autoplay > img.is-active { opacity: 1; }
