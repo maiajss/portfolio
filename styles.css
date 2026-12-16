@@ -462,3 +462,57 @@ h1, h2, p { text-wrap: pretty; }
 .br-narrow { display: none; }
 @media (max-width: 720px) { .br-narrow { display: inline; } }
 .nowrap { white-space: nowrap; }
+
+/* ---------- Centrum Age Defy: a long case study in sections ---------- */
+/* Page grey matches the deck the diagrams come from, so they sit flush */
+.band--centrum { background: #f3f3f3; color: #0a0a0a; }
+.project__work + .project__work { margin-top: 4rem; }
+.project__heading {
+  font-family: var(--font-head);
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: clamp(2rem, 6vw, 4rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.project__subhead {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid currentColor;
+  max-width: 1200px;
+}
+.project__element { display: flex; flex-direction: column; gap: 0.75rem; max-width: 1200px; }
+.project__element .project__label { margin: 0; font-family: var(--font-mono); }
+.project__caption {
+  font-family: var(--font-mono);
+  font-size: 0.96rem;
+  line-height: 1.55;
+  max-width: 40em;
+  margin: 0 0 0.5rem;
+}
+/* Square-ish diagrams stay a sensible size instead of filling the column */
+.project__img--mid { max-width: min(100%, 640px); }
+.project__element .project__img + .project__img--tall { margin-top: 1.25rem; }
+/* Social videos (vertical), side by side, one per row on phones */
+.project__social { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 1200px; }
+.project__social video { width: 100%; height: auto; display: block; background: #000; }
+@media (max-width: 720px) { .project__social { grid-template-columns: 1fr 1fr; } }
+/* Centrum: print ads and infographics are as wide as one social video
+   (three across on desktop, two on a phone) */
+.band--centrum { --col: calc((100% - 2rem) / 3); }
+.carousel--print .carousel__track { --gap: 1rem; }
+.carousel--print .carousel__track > img { width: var(--col); max-width: none; height: auto; aspect-ratio: 940 / 1290; object-fit: cover; }
+.project__social--pair { grid-template-columns: repeat(2, var(--col)); justify-content: center; }
+@media (max-width: 720px) {
+  .band--centrum { --col: calc((100% - 1rem) / 2); }
+  .project__social--pair { grid-template-columns: 1fr 1fr; }
+}
+
+/* Centrum infographics: three across, like the videos, with a thin line so the page shows */
+.project__infographics img { width: 100%; height: auto; display: block; border: 1px solid #b8b8b8; }

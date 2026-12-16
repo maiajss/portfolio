@@ -344,6 +344,7 @@ button { font: inherit; color: inherit; }
 .icon--mini.is-bag .icon__folder img { height: 66px; width: auto; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
 .icon--mini.is-bag .icon__folder img.sm { height: 56px; margin-bottom: 5px; }   /* flat logos read larger than objects */
 .icon--mini.is-bag .icon__folder img.bf { height: 46px; margin-bottom: 9px; }   /* Best Friends mark without its wordmark */
+.icon--mini.is-bag .icon__folder img.pill { height: 52px; margin-bottom: 7px; }   /* Centrum Age Defy pill: wide, so a little shorter */
 .icon--mini .art--lcd, :root[data-mode="lcd"] .icon--mini .art--crt { display: none !important; }
 :root[data-mode="lcd"] .icon--mini .art--lcd { display: block !important; }
 .icon--mini.is-bag .icon__folder .art--crt, .icon--mini.is-bag .icon__folder .art--lcd { filter: none; }
@@ -844,6 +845,13 @@ a.mode__tidy { text-decoration: none; }
       <a class="win__body win__body--product" href="projects/notes.html" tabindex="-1" style="--backdrop:#f5f1eb"><img src="assets/projects/notes.png" alt="Notes: daily reminders turned full-on philosophy" width="1148" height="717"></a>
     </article>
 
+    <article class="win" data-id="centrum">
+      <div class="win__bar"><button class="win__max" type="button" aria-label="Full page" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8V5.4l3.4 3.4zM8.8 3.2v3.4L5.4 3.2z"/></svg></button>
+        <span class="win__name">Centrum.pdf</span>
+        <button class="win__mobile" hidden type="button" aria-label="Mobile view" aria-pressed="false" data-src="projects/centrum.html"><svg viewBox="0 0 10 16" aria-hidden="true"><rect x="0.75" y="0.75" width="8.5" height="14.5" rx="1.8"/><path d="M3.8 2.6h2.4"/></svg></button></div>
+      <a class="win__body" href="projects/centrum.html" tabindex="-1"><img src="assets/projects/centrum-age-defy.jpg" alt="Centrum: a new way to visualize the science" width="1600" height="704"></a>
+    </article>
+
     <article class="win win--doc" data-id="about" hidden aria-label="About Maia">
       <div class="win__bar"><button class="win__max" type="button" aria-label="Full page" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8V5.4l3.4 3.4zM8.8 3.2v3.4L5.4 3.2z"/></svg></button>
         <span class="win__name">About Maia.rtf</span></div>
@@ -953,16 +961,17 @@ var TICKER = [
     sweat: '<img src="assets/projects/better-with-sweat-can.png" alt="" width="44" height="66">',
     tama: '<img src="assets/projects/tamacare-icon.png" alt="" width="55" height="66">',
     notes: '<img src="assets/projects/notes-notebook.png" alt="" width="50" height="66">',
+    centrum: '<img class="pill" src="assets/projects/centrum-pill-icon.png" alt="" width="68" height="52">',
     prayers: '<img class="art--crt" src="assets/projects/change-the-ref-white.png" alt="" width="76" height="66">' +
              '<img class="art--lcd" src="assets/projects/change-the-ref-black.png" alt="" width="76" height="66">',
     nature: '<img class="sm" src="assets/projects/conservation-international-mark.png" alt="" width="45" height="56">'
   };
   /* folders always file in this order, top left first */
   /* each project has its own fixed spot: down the left column, then down the right */
-  var MINI_ORDER = ['good', 'nature', 'beer', 'fetch', 'prayers', 'sweat', 'tama', 'notes'];
+  var MINI_ORDER = ['good', 'nature', 'beer', 'fetch', 'prayers', 'sweat', 'tama', 'notes', 'centrum'];
   /* a phone files them in three columns, top to bottom, with the About folder in the
      bottom right once every project is in its folder */
-  var PHONE_COLS = [['good', 'beer', 'sweat', 'fetch'], ['nature', 'prayers', 'tama'], ['notes']];
+  var PHONE_COLS = [['good', 'beer', 'sweat', 'fetch'], ['nature', 'prayers', 'tama'], ['notes', 'centrum']];
   var PHONE_ABOUT = { col: 2, row: 3 };
   wins.forEach(function (w) {
     if (w === about) return;
@@ -1023,11 +1032,13 @@ var TICKER = [
       ['Beer', ['good', 'beer', 'sweat']],
       ['Non-profit', ['nature', 'fetch', 'prayers']],
       ['Toy', ['tama']],
+      ['Health', ['centrum']],
       ['Personal', ['notes']] ] },
     { name: 'media', groups: [
       ['Commercials', ['nature', 'sweat']],
       ['Products', ['beer', 'good', 'prayers', 'tama']],
-      ['Illustrations', ['fetch', 'notes']] ] },
+      ['Illustrations', ['fetch', 'notes']],
+      ['Branding', ['centrum']] ] },
     { name: 'az', groups: null }
   ];
   var sortMode = -1, groupHeads = [], groupSlots = null;
@@ -1173,8 +1184,9 @@ var TICKER = [
     nature:  [39.8,  1.1, 28.9],
     good:    [5.2,   4.75, 37.85],
     beer:    [70.45, 6.95, 21.1],
-    sweat:   [12.45, 27.45, 27.25],
-    notes:   [74.95, 31.25, 16.6]
+    sweat:   [6.25, 25.6, 33.5],
+    centrum: [68.7, 24.15, 29.65],
+    notes:   [74.95, 36, 16.6]
   };
   var NARROW = {      /* starts below the folder */
     good:    [0,    0, 94],
@@ -1184,10 +1196,11 @@ var TICKER = [
     prayers: [0,  200, 92],
     tama:    [6,  240, 94],
     fetch:   [0,  282, 92],
-    notes:   [6,  322, 94]
+    notes:   [6,  322, 94],
+    centrum: [0,  362, 92]
   };
-  var ORDER = ['good','beer','nature','sweat','tama','prayers','fetch','notes'];      /* phone: bottom to top */
-  var WIDE_ORDER = ['prayers','tama','fetch','nature','good','beer','sweat','notes']; /* desktop: bottom to top */
+  var ORDER = ['good','beer','nature','sweat','tama','prayers','fetch','centrum','notes'];      /* phone: bottom to top */
+  var WIDE_ORDER = ['prayers','tama','fetch','nature','good','beer','sweat','centrum','notes']; /* desktop: bottom to top */
   var mode = null;
 
   function isNarrow() { return desk.clientWidth < 700; }
@@ -1317,7 +1330,7 @@ var TICKER = [
   function save() {
     if (!ready) return;
     var W = desk.clientWidth;
-    var data = { mode: mode, W: W, z: z, wins: {}, folder: { x: folder._x / W, y: folder._y / W, z: +folder.style.zIndex || 5, moved: !!folder._moved } };
+    var data = { mode: mode, W: W, H: window.innerHeight, z: z, wins: {}, folder: { x: folder._x / W, y: folder._y / W, z: +folder.style.zIndex || 5, moved: !!folder._moved } };
     wins.forEach(function (w) {
       data.wins[w.getAttribute('data-id')] = {
         x: w._x / W, y: w._y / W, w: (w.classList.contains('is-peek') ? w._peek.w : w.hidden ? (parseFloat(w.style.width) || 0) : w.offsetWidth) / W,
@@ -1340,6 +1353,12 @@ var TICKER = [
     var data;
     try { data = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { data = null; }
     if (!data || data.mode !== mode || !data.wins) return;
+    /* a layout is only brought back on the same screen size it was saved on;
+       a different screen gets the default layout made for it */
+    if (Math.abs((data.W || 0) - desk.clientWidth) > 1 || Math.abs((data.H || 0) - window.innerHeight) > 1) return;
+    /* an untouched, unsorted desk is laid out afresh for this screen, so a layout
+       saved on a short window doesn't come back tiny on a tall one */
+    if (!data.messy && !(typeof data.sort === 'number' && data.sort >= 0)) return;
     var W = desk.clientWidth;
     if (data.messy) markMessy();
     sortMode = typeof data.sort === 'number' && data.sort < SORTS.length ? data.sort : -1;
