@@ -12,6 +12,7 @@ document.querySelectorAll('.carousel').forEach(function (c) {
     var max = track.scrollWidth - track.clientWidth - 2;
     btns[0].disabled = track.scrollLeft <= 2;
     btns[1].disabled = track.scrollLeft >= max;
+    c.classList.toggle('is-static', track.scrollWidth <= track.clientWidth + 2);   /* everything fits: no arrows */
   }
   btns.forEach(function (b) {
     b.addEventListener('click', function () {
@@ -20,5 +21,6 @@ document.querySelectorAll('.carousel').forEach(function (c) {
   });
   track.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
+  window.addEventListener('load', update);
   update();
 });
