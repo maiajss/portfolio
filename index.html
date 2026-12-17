@@ -1379,6 +1379,13 @@ var TICKER = [
     });
     if (data.folder) { setPos(folder, data.folder.x * W, data.folder.y * W); folder._moved = !!data.folder.moved; folder.style.zIndex = 5; }
     resetMinis();
+    /* a project added since this layout was saved goes where a fresh desk puts it:
+       into the folder on a phone, so it shows as an icon rather than a stray window */
+    if (mode === 'narrow') wins.forEach(function (w) {
+      var id = w.getAttribute('data-id');
+      if (w === about || data.wins[id] || MINI_ORDER.indexOf(id) < 0) return;
+      data.minis = (data.minis || []).concat([{ id: id, x: null, y: null }]);
+    });
     (data.minis || []).forEach(function (d) {
       var w = desk.querySelector('[data-id="' + d.id + '"]'), m = miniOf[d.id];
       if (!w || !m) return;
