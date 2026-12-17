@@ -1041,6 +1041,15 @@ var TICKER = [
       ['Branding', ['centrum']] ] },
     { name: 'az', groups: null }
   ];
+  /* On a phone the broom has three layouts of its own, one per press:
+     a grid, the same grid by client with Notes down by About, and the
+     clients stacked into piles (each pile cascades down to the right). */
+  var PHONE_SORTS = [
+    { rows: [['good', 'nature', 'tama'], ['beer', 'fetch', 'notes'], ['sweat', 'prayers'], ['centrum']] },
+    { rows: [['good', 'beer', 'sweat'], ['nature', 'fetch', 'prayers'], ['centrum', 'tama']], byAbout: ['notes'] },
+    { piles: [['sweat', 'beer', 'good'], ['prayers', 'fetch', 'nature'], ['centrum', 'tama'], ['notes']], aboutTop: true }
+  ];
+  var PILE_DX = 60, PILE_DY = 30, PILE_GAP = 40;   /* a pile's step, and the space between piles */
   var sortMode = -1, groupHeads = [], groupSlots = null;
   var tidyBtn = document.getElementById('tidy');
   var messy = false;
@@ -1052,6 +1061,24 @@ var TICKER = [
     if (sortMode < 0) return;
     var sort = SORTS[sortMode], narrow = isNarrow(), slots = {}, heads = [];
     var W = desk.clientWidth, cw = narrow ? Math.min(SLOT_W, W / 2) : SLOT_W, top0 = narrow ? 112 : 0;
+    var ps = narrow && PHONE_SORTS[sortMode];
+    if (ps) {                       /* a phone: three equal columns, like the folders' first layout */
+      var c3 = Math.min(SLOT_W, W / 3), pad = (c3 - 144) / 2;
+      if (ps.rows) {
+        ps.rows.forEach(function (row, r) {
+          row.forEach(function (id, c) { slots[id] = { x: c * c3 + pad, y: r * SLOT_H }; });
+        });
+        (ps.byAbout || []).forEach(function (id, c) { slots[id] = { x: c * c3 + pad, byAbout: true }; });
+      } else {
+        var py = 0, zi = 1;
+        ps.piles.forEach(function (pile) {
+          pile.forEach(function (id, k) { slots[id] = { x: pad + k * PILE_DX, y: py + k * PILE_DY, z: zi++ }; });
+          py += (pile.length - 1) * PILE_DY + SLOT_H + PILE_GAP;
+        });
+      }
+      groupSlots = slots;
+      return;
+    }
     if (!sort.groups) {             /* A to Z, two columns, no headings */
       var ids = MINI_ORDER.slice().sort(function (a, b) { return titleOf(a).localeCompare(titleOf(b)); });
       var rows = Math.ceil(ids.length / 2);
@@ -1081,8 +1108,14 @@ var TICKER = [
     groupSlots = slots;
   }
   function clearSort() { sortMode = -1; computeGroups(); }
+  function phoneSort() { return isNarrow() && groupSlots && PHONE_SORTS[sortMode]; }
   function slot(id) {
-    if (groupSlots && groupSlots[id]) return groupSlots[id];
+    var g = groupSlots && groupSlots[id];
+    if (g && g.byAbout) {            /* sits beside the About folder, labels on one line */
+      var lb = folder.querySelector('.icon__label'), ml = miniOf[id].querySelector('.icon__label');
+      return { x: g.x, y: folder._y + lb.offsetTop + lb.offsetHeight - (ml.offsetTop + ml.offsetHeight) };
+    }
+    if (g) return g;
     var i = MINI_ORDER.indexOf(id), rows = Math.ceil(MINI_ORDER.length / 2);
     if (isNarrow()) {          /* a phone: three columns (see PHONE_COLS) */
       var W = desk.clientWidth, cw = Math.min(SLOT_W, W / 3), top0 = aboutInGrid() ? 0 : 112;
@@ -1097,7 +1130,9 @@ var TICKER = [
      own arrangement, the About folder joins them in the bottom right. Otherwise it
      sits at the top left, above the windows. Once dragged, it stays where it was put. */
   function aboutInGrid() {
-    return isNarrow() && !groupSlots && wins.every(function (w) { return w === about || w.hidden; });
+    var ps = phoneSort();
+    if (ps && ps.aboutTop) return false;
+    return isNarrow() && (!groupSlots || !!ps) && wins.every(function (w) { return w === about || w.hidden; });
   }
   function placeFolder() {
     if (!isNarrow() || folder._moved) return;
@@ -1105,15 +1140,20 @@ var TICKER = [
       var cw = Math.min(SLOT_W, desk.clientWidth / 3);
       /* the bottom right of the screen, never above the last row of folders */
       var room = window.innerHeight - (desk.getBoundingClientRect().top + window.scrollY) - 38 - 20;
-      var y = Math.max(PHONE_ABOUT.row * SLOT_H + 8, room - (folder.offsetHeight || 104));
+      var ps = phoneSort(), rowsAbove = ps ? ps.rows.length : PHONE_ABOUT.row;
+      var y = Math.max(rowsAbove * SLOT_H + 8, room - (folder.offsetHeight || 104));
       setPos(folder, PHONE_ABOUT.col * cw + (cw - 104) / 2, y);
+    } else if (phoneSort()) {        /* the piles: About up in the top right, its label level with the first folder's */
+      var c3 = Math.min(SLOT_W, desk.clientWidth / 3), lb = folder.querySelector('.icon__label');
+      var ml = miniOf[MINI_ORDER[0]].querySelector('.icon__label');
+      setPos(folder, 2 * c3 + (c3 - 104) / 2, Math.max(0, ml.offsetTop + ml.offsetHeight - (lb.offsetTop + lb.offsetHeight)));
     } else setPos(folder, -4, 0);
   }
   function layoutMinis() {
     placeFolder();
     minOrder.forEach(function (id) {
       var m = miniOf[id];
-      if (!m._moved) { var p = slot(id); setPos(m, p.x, p.y); }
+      if (!m._moved) { var p = slot(id); setPos(m, p.x, p.y); m.style.zIndex = p.z ? 5 + p.z : ''; }
     });
   }
   function resetMinis() {
