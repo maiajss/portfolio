@@ -1043,11 +1043,12 @@ var TICKER = [
   ];
   /* On a phone the broom has three layouts of its own, one per press:
      a grid, the same grid by client, and the
-     clients stacked into piles (each pile cascades down to the right). */
+     clients stacked into piles (each pile cascades down to the right), with
+     About in the top right and Notes in the bottom right. */
   var PHONE_SORTS = [
     { rows: [['good', 'nature', 'tama'], ['beer', 'fetch', 'notes'], ['sweat', 'prayers'], ['centrum']] },
     { rows: [['good', 'beer', 'sweat'], ['nature', 'fetch', 'prayers'], ['centrum', 'tama', 'notes']] },
-    { piles: [['sweat', 'beer', 'good'], ['prayers', 'fetch', 'nature'], ['centrum', 'tama'], ['notes']], aboutTop: true }
+    { piles: [['sweat', 'beer', 'good'], ['prayers', 'fetch', 'nature'], ['centrum', 'tama']], corner: 'notes', aboutTop: true }
   ];
   var PILE_DX = 60, PILE_DY = 30, PILE_GAP = 40;   /* a pile's step, and the space between piles */
   var sortMode = -1, groupHeads = [], groupSlots = null;
@@ -1074,6 +1075,7 @@ var TICKER = [
           pile.forEach(function (id, k) { slots[id] = { x: pad + k * PILE_DX, y: py + k * PILE_DY, z: zi++ }; });
           py += (pile.length - 1) * PILE_DY + SLOT_H + PILE_GAP;
         });
+        if (ps.corner) slots[ps.corner] = { x: 2 * c3 + pad, minY: py - PILE_GAP, corner: true };
       }
       groupSlots = slots;
       return;
@@ -1109,7 +1111,9 @@ var TICKER = [
   function clearSort() { sortMode = -1; computeGroups(); }
   function phoneSort() { return isNarrow() && groupSlots && PHONE_SORTS[sortMode]; }
   function slot(id) {
-    if (groupSlots && groupSlots[id]) return groupSlots[id];
+    var g = groupSlots && groupSlots[id];
+    if (g && g.corner) return { x: g.x, y: Math.max(g.minY, screenRoom() - (miniOf[id].offsetHeight || 96)) };
+    if (g) return g;
     var i = MINI_ORDER.indexOf(id), rows = Math.ceil(MINI_ORDER.length / 2);
     if (isNarrow()) {          /* a phone: three columns (see PHONE_COLS) */
       var W = desk.clientWidth, cw = Math.min(SLOT_W, W / 3), top0 = aboutInGrid() ? 0 : 112;
@@ -1128,12 +1132,14 @@ var TICKER = [
     if (ps) return !ps.aboutTop;     /* the broom's phone layouts always say where About goes */
     return isNarrow() && !groupSlots && wins.every(function (w) { return w === about || w.hidden; });
   }
+  /* how far down the desk the screen reaches, above the bottom tab */
+  function screenRoom() { return window.innerHeight - (desk.getBoundingClientRect().top + window.scrollY) - 38 - 20; }
   function placeFolder() {
     if (!isNarrow() || folder._moved) return;
     if (aboutInGrid()) {
       var cw = Math.min(SLOT_W, desk.clientWidth / 3);
       /* the bottom right of the screen, never above the last row of folders */
-      var room = window.innerHeight - (desk.getBoundingClientRect().top + window.scrollY) - 38 - 20;
+      var room = screenRoom();
       var ps = phoneSort(), rowsAbove = ps ? ps.rows.length : PHONE_ABOUT.row;
       var y = Math.max(rowsAbove * SLOT_H + 8, room - (folder.offsetHeight || 104));
       setPos(folder, PHONE_ABOUT.col * cw + (cw - 104) / 2, y);
@@ -1356,86 +1362,12 @@ var TICKER = [
     saveSoon();
   }
 
-  /* Remember each visitor's arrangement (positions, sizes, stacking, phone view,
-     folder, About window) in their own browser, so it is still there when they
-     come back from a project page or return to the site another day. */
+  /* Every visit starts on the default desk: a visitor's arrangement is not kept
+     between visits, and any layout an older version of the site stored is cleared. */
   var STORE = 'maia-desk-v5', ready = false, st;
-  function saveSoon() { if (!ready) return; clearTimeout(st); st = setTimeout(save, 250); }
-  function save() {
-    if (!ready) return;
-    var W = desk.clientWidth;
-    var data = { mode: mode, W: W, H: window.innerHeight, z: z, wins: {}, folder: { x: folder._x / W, y: folder._y / W, z: +folder.style.zIndex || 5, moved: !!folder._moved } };
-    wins.forEach(function (w) {
-      data.wins[w.getAttribute('data-id')] = {
-        x: w._x / W, y: w._y / W, w: (w.classList.contains('is-peek') ? w._peek.w : w.hidden ? (parseFloat(w.style.width) || 0) : w.offsetWidth) / W,
-        h: w.style.height ? parseFloat(w.style.height) / W : 0,
-        z: +w.style.zIndex || 10,
-        mobile: w.classList.contains('is-mobile'),
-        before: w._beforeMobile ? { w: w._beforeMobile.w / W, x: w._beforeMobile.x / W } : null,
-        hidden: w.hidden, sized: w.classList.contains('is-sized')
-      };
-    });
-    data.sort = sortMode;
-    data.messy = messy;
-    data.minis = minOrder.map(function (id) {
-      var m = miniOf[id];
-      return { id: id, x: m._moved ? m._x / W : null, y: m._moved ? m._y / W : null };
-    });
-    try { localStorage.setItem(STORE, JSON.stringify(data)); } catch (e) {}
-  }
-  function restore() {
-    var data;
-    try { data = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { data = null; }
-    if (!data || data.mode !== mode || !data.wins) return;
-    /* a layout is only brought back on the same screen size it was saved on;
-       a different screen gets the default layout made for it */
-    if (Math.abs((data.W || 0) - desk.clientWidth) > 1 || Math.abs((data.H || 0) - window.innerHeight) > 1) return;
-    /* an untouched, unsorted desk is laid out afresh for this screen, so a layout
-       saved on a short window doesn't come back tiny on a tall one */
-    if (!data.messy && !(typeof data.sort === 'number' && data.sort >= 0)) return;
-    var W = desk.clientWidth;
-    if (data.messy) markMessy();
-    sortMode = typeof data.sort === 'number' && data.sort < SORTS.length ? data.sort : -1;
-    computeGroups();
-    wins.forEach(function (w) {
-      var d = data.wins[w.getAttribute('data-id')];
-      if (!d) return;
-      if (false && d.mobile) {   /* phone view button removed for now; saved phone views are ignored */
-        toggleMobile(w);
-        if (d.before) w._beforeMobile = { w: d.before.w * W, x: d.before.x * W };
-      }
-      w.hidden = !!d.hidden;
-      w.style.width = (d.w * W) + 'px';
-      w.style.height = d.h ? (d.h * W) + 'px' : '';
-      w.classList.toggle('is-sized', !!d.sized);
-      setPos(w, d.x * W, d.y * W);
-      w.style.zIndex = d.z;
-    });
-    if (data.folder) { setPos(folder, data.folder.x * W, data.folder.y * W); folder._moved = !!data.folder.moved; folder.style.zIndex = 5; }
-    resetMinis();
-    /* a project added since this layout was saved goes where a fresh desk puts it:
-       into the folder on a phone, so it shows as an icon rather than a stray window */
-    if (mode === 'narrow') wins.forEach(function (w) {
-      var id = w.getAttribute('data-id');
-      if (w === about || data.wins[id] || MINI_ORDER.indexOf(id) < 0) return;
-      data.minis = (data.minis || []).concat([{ id: id, x: null, y: null }]);
-    });
-    (data.minis || []).forEach(function (d) {
-      var w = desk.querySelector('[data-id="' + d.id + '"]'), m = miniOf[d.id];
-      if (!w || !m) return;
-      w.hidden = true;
-      minOrder.push(d.id);
-      m.hidden = false;
-      if (d.x !== null && d.x !== undefined) { m._moved = true; setPos(m, d.x * W, d.y * W); }
-    });
-    wins.forEach(function (w) { if (w !== about && w.hidden && minOrder.indexOf(w.getAttribute('data-id')) < 0) w.hidden = false; });
-    layoutMinis();
-    z = Math.max(z, data.z || 0);
-    wins.forEach(function (o) { o.classList.remove('is-front'); });
-    var top = wins.filter(function (w) { return !w.hidden; })
-      .sort(function (a, b) { return (+b.style.zIndex) - (+a.style.zIndex); })[0];
-    if (top) top.classList.add('is-front');
-  }
+  try { localStorage.removeItem(STORE); } catch (e) {}
+  function saveSoon() {}
+  function save() {}
 
   function front(w) {
     wins.forEach(function (o) { o.classList.remove('is-front'); });
@@ -1987,12 +1919,6 @@ var TICKER = [
   window.addEventListener('resize', function () { if (t) return; t = requestAnimationFrame(function () { t = 0; place(false); }); });   /* follows the browser as it resizes */
   window.addEventListener('load', fitDesk);
   place(true);
-  restore();
-  /* never an empty desk: if a saved state shows no projects at all, start fresh */
-  if (!wins.some(function (w) { return w !== about && !w.hidden; }) && !minis.some(function (m) { return !m.hidden; })) {
-    try { localStorage.removeItem(STORE); } catch (e) {}
-    place(true);
-  }
   wins.forEach(markExpanded);
   ready = true;
   fitDesk();
@@ -2172,6 +2098,8 @@ var TICKER = [
     var from = {};
     minOrder.forEach(function (id) { from[id] = miniOf[id].getBoundingClientRect(); });
     sortMode = (sortMode + 1) % SORTS.length;
+    folder._moved = false;           /* the broom tidies the About folder too, even after a drag */
+    folder.classList.remove('is-selected');
     tidyBtn.title = 'Sort by ' + (['media', 'name', 'client'][sortMode]);
     computeGroups();
     minOrder.forEach(function (id) { miniOf[id]._moved = false; });
