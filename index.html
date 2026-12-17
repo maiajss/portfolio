@@ -1042,11 +1042,11 @@ var TICKER = [
     { name: 'az', groups: null }
   ];
   /* On a phone the broom has three layouts of its own, one per press:
-     a grid, the same grid by client with Notes down by About, and the
+     a grid, the same grid by client, and the
      clients stacked into piles (each pile cascades down to the right). */
   var PHONE_SORTS = [
     { rows: [['good', 'nature', 'tama'], ['beer', 'fetch', 'notes'], ['sweat', 'prayers'], ['centrum']] },
-    { rows: [['good', 'beer', 'sweat'], ['nature', 'fetch', 'prayers'], ['centrum', 'tama']], byAbout: ['notes'] },
+    { rows: [['good', 'beer', 'sweat'], ['nature', 'fetch', 'prayers'], ['centrum', 'tama', 'notes']] },
     { piles: [['sweat', 'beer', 'good'], ['prayers', 'fetch', 'nature'], ['centrum', 'tama'], ['notes']], aboutTop: true }
   ];
   var PILE_DX = 60, PILE_DY = 30, PILE_GAP = 40;   /* a pile's step, and the space between piles */
@@ -1068,7 +1068,6 @@ var TICKER = [
         ps.rows.forEach(function (row, r) {
           row.forEach(function (id, c) { slots[id] = { x: c * c3 + pad, y: r * SLOT_H }; });
         });
-        (ps.byAbout || []).forEach(function (id, c) { slots[id] = { x: c * c3 + pad, byAbout: true }; });
       } else {
         var py = 0, zi = 1;
         ps.piles.forEach(function (pile) {
@@ -1110,12 +1109,7 @@ var TICKER = [
   function clearSort() { sortMode = -1; computeGroups(); }
   function phoneSort() { return isNarrow() && groupSlots && PHONE_SORTS[sortMode]; }
   function slot(id) {
-    var g = groupSlots && groupSlots[id];
-    if (g && g.byAbout) {            /* sits beside the About folder, labels on one line */
-      var lb = folder.querySelector('.icon__label'), ml = miniOf[id].querySelector('.icon__label');
-      return { x: g.x, y: folder._y + lb.offsetTop + lb.offsetHeight - (ml.offsetTop + ml.offsetHeight) };
-    }
-    if (g) return g;
+    if (groupSlots && groupSlots[id]) return groupSlots[id];
     var i = MINI_ORDER.indexOf(id), rows = Math.ceil(MINI_ORDER.length / 2);
     if (isNarrow()) {          /* a phone: three columns (see PHONE_COLS) */
       var W = desk.clientWidth, cw = Math.min(SLOT_W, W / 3), top0 = aboutInGrid() ? 0 : 112;
@@ -1131,8 +1125,8 @@ var TICKER = [
      sits at the top left, above the windows. Once dragged, it stays where it was put. */
   function aboutInGrid() {
     var ps = phoneSort();
-    if (ps && ps.aboutTop) return false;
-    return isNarrow() && (!groupSlots || !!ps) && wins.every(function (w) { return w === about || w.hidden; });
+    if (ps) return !ps.aboutTop;     /* the broom's phone layouts always say where About goes */
+    return isNarrow() && !groupSlots && wins.every(function (w) { return w === about || w.hidden; });
   }
   function placeFolder() {
     if (!isNarrow() || folder._moved) return;
