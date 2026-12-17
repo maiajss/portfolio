@@ -503,16 +503,20 @@ h1, h2, p { text-wrap: pretty; }
 .project__social { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 1200px; }
 .project__social video { width: 100%; height: auto; display: block; background: #000; }
 @media (max-width: 720px) { .project__social { grid-template-columns: 1fr 1fr; } }
-/* Centrum: print ads and infographics are as wide as one social video
-   (three across on desktop, two on a phone) */
-.band--centrum { --col: calc((100% - 2rem) / 3); }
-.carousel--print .carousel__track { --gap: 1rem; }
-.carousel--print .carousel__track > img { width: var(--col); max-width: none; height: auto; aspect-ratio: 940 / 1290; object-fit: cover; }
-.project__social--pair { grid-template-columns: repeat(2, var(--col)); justify-content: center; }
-@media (max-width: 720px) {
-  .band--centrum { --col: calc((100% - 1rem) / 2); }
-  .project__social--pair { grid-template-columns: 1fr 1fr; }
+/* Centrum: videos, infographics and print ads in carousels, large, with part of
+   the next item showing so it's clear there's more; arrows underneath */
+.carousel--centrum .carousel__track { --show: 2.4; --gap: 1rem; align-items: flex-start; }
+.carousel--centrum .carousel__track > * {
+  flex: 0 0 auto;
+  width: calc((100% - (var(--show) - 0.5) * var(--gap)) / var(--show));
+  max-width: none;
+  height: auto;
+  display: block;
+  scroll-snap-align: start;
 }
-
-/* Centrum infographics: three across, like the videos, with a thin line so the page shows */
-.project__infographics img { width: 100%; height: auto; display: block; border: 1px solid #b8b8b8; }
+.carousel--centrum video { background: #000; }
+.carousel--print .carousel__track > img { aspect-ratio: 940 / 1290; object-fit: cover; }
+.project__infographics img, .carousel--centrum img[src*="infographic"] { border: 1px solid #b8b8b8; }
+@media (max-width: 720px) { .carousel--centrum .carousel__track { --show: 1.3; } }
+.carousel.is-static .carousel__controls { display: none; }
+.carousel--centrum.is-static .carousel__track { justify-content: center; }
