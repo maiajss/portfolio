@@ -2087,6 +2087,7 @@ var TICKER = [
     var open = wins.some(function (w) { return w !== about && !w.hidden; });
     if (open) {              /* tuck every open window away into its folder */
       unpeek();
+      folder._moved = false;
       wins.forEach(function (w) { if (w.classList.contains('is-full')) toggleFull(w); });
       MINI_ORDER.forEach(function (id) {
         var w = desk.querySelector('[data-id="' + id + '"]');
